@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ማኅበረ ቅዱሳን ወልድያ ማዕከል - የፋይናንስ ሲስተም</title>
+  <style>
+    :root {
+      --primary: #1b4332;
+      --accent: #6a1b9a;
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --border: #d8dee9;
+      --text: #1f2937;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Ethiopic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .official-banner {
+      background: #fff;
+      border-bottom: 3px solid var(--primary);
+      padding: 12px 16px;
+      text-align: center;
+    }
+    .invocation { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+    .org-title { font-size: 15px; font-weight: 700; line-height: 1.4; }
+    .container { max-width: 1040px; margin: 16px auto; padding: 0 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input, select, button, textarea {
+      padding: 9px 11px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.secondary { background: #475569; }
+    button.purple { background: var(--accent); }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
+    th { background: #eef2f6; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .PENDING { background: #fef3c7; color: #92400e; }
+    .APPROVED { background: #dcfce7; color: #166534; }
+    .hidden { display: none; }
+    .voucher {
+      border: 2px solid #111827;
+      padding: 18px;
+      background: #fff;
+      position: relative;
+    }
+    .stamp-box {
+      width: 130px;
+      height: 130px;
+      border: 2px dashed var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px;
+    }
+    .footer-copy {
+      margin-top: 14px;
+      padding-top: 8px;
+      border-top: 1px dashed #64748b;
+      font-size: 12px;
+      text-align: center;
+      font-weight: 600;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .card { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="official-banner">
+    <div class="invocation">በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን::</div>
+    <div class="org-title">
+      በኢትዮጵያ ኦርቶዶክስ ተዋህዶ ቤተክርስቲያን በሰንበት ትምህርት ቤቶች ማደራጃ መምሪያ<br/>
+      ማኅበረ ቅዱሳን ወልድያ ማዕከል ኢንቨስትመንትና ሃብት ልማት ቦርድ የፋይናንስ እንቅስቃሴ
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Cloud Sync Config (Admin) -->
+    <div id="cloudBar" class="card no-print hidden">
+      <div class="row">
+        <strong>የጋራ Cloud Sync (Supabase):</strong>
+        <input id="sbUrl" placeholder="Supabase Project URL" style="min-width:220px" />
+        <input id="sbKey" placeholder="Supabase Anon Key" style="min-width:220px" />
+        <button onclick="saveCloudConfig()">አስቀምጥ</button>
+        <button class="secondary" onclick="syncFromCloud()">አሁን አመሳስል</button>
+        <span id="syncStatus" style="font-size:12px;color:#475569">አካባቢያዊ (Local)</span>
+      </div>
+    </div>
+
+    <!-- Role Login (Only shown on #admin or root) -->
+    <div id="loginCard" class="card no-print">
+      <h3 style="margin-top:0">መግቢያ (ሚና ይምረጡ)</h3>
+      <div class="row">
+        <select id="roleSelect">
+          <option value="admin">ሥራ አስኪያጅ (Admin)</option>
+          <option value="store">ስቶር / መጋዘን</option>
+          <option value="shop">ሱቅ / ሽያጭ</option>
+        </select>
+        <input id="passInput" type="password" placeholder="የይለፍ ቃል (admin123 / store123 / shop123)" />
+        <button onclick="login()">ግባ</button>
+      </div>
+      <p style="font-size:12px;color:#475569;margin-bottom:0">
+        ቀጥታ ሊንኮች፡ <code>#store</code> ለስቶር ብቻ፣ <code>#shop</code> ለሱቅ ብቻ፣ <code>#admin</code> ለሥራ አስኪያጅ።
+      </p>
+    </div>
+
+    <!-- Active Portal -->
+    <div id="portal" class="hidden">
+      <div class="card no-print">
+        <div class="row" style="justify-content:space-between">
+          <div><strong>ንቁ ሚና፡</strong> <span id="activeRoleLabel"></span></div>
+          <div class="row">
+            <button class="secondary" onclick="copyRoleLink()">የሚና ሊንክ ቅዳ</button>
+            <button class="secondary" onclick="logout()">ውጣ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Items Catalog -->
+      <div class="card no-print">
+        <h3 style="margin-top:0">የዕቃዎችና መጻሕፍት ኮድ ዝርዝር</h3>
+        <div class="row">
+          <input id="itemCode" placeholder="ኮድ (MK-BK-001)" />
+          <input id="itemName" placeholder="ስም (መጽሐፍ ቅዱስ)" />
+          <input id="itemUnit" placeholder="መለኪያ (በቁጥር)" value="በቁጥር" />
+          <input id="itemPrice" type="number" placeholder="የአንዱ ዋጋ" />
+          <button onclick="addItem()">ዕቃ ጨምር</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>ኮድ</th><th>ስም</th><th>መለኪያ</th><th>ዋጋ</th><th>በስቶር</th><th>በሱቅ</th></tr>
+          </thead>
+          <tbody id="itemsBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Multi-item Transaction Builder -->
+      <div class="card no-print">
+        <h3 style="margin-top:0">አዲስ ምዝገባ (ብዙ ዕቃ በአንድ ደረሰኝ)</h3>
+        <div class="row">
+          <select id="txType">
+            <option value="IN">ዕቃ ገቢ ማድረጊያ</option>
+            <option value="TRANSFER">ወደ ሱቅ ማውረድ</option>
+            <option value="CREDIT">ዱቤ ሽያጭ ደረሰኝ</option>
+            <option value="SALE">ጥሬ ገንዘብ ሽያጭ ደረሰኝ</option>
+          </select>
+          <input id="txParty" placeholder="ለማን / አስረካቢ / ደንበኛ" />
+          <input id="txCashier" placeholder="ገንዘብ ተቀባይ / ተረካቢ ስም" />
+        </div>
+        <div class="row" style="margin-top:10px">
+          <select id="lineItem"></select>
+          <input id="lineQty" type="number" min="1" value="1" placeholder="ብዛት" />
+          <input id="lineRemark" placeholder="ምርመራ" />
+          <button type="button" class="purple" onclick="addLine()">በደረሰኙ ላይ ጨምር</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>ተ.ቁ</th><th>ኮድ</th><th>ስም</th><th>ብዛት</th><th>መለኪያ</th><th>የአንዱ ዋጋ</th><th>ጠቅላላ</th><th>ምርመራ</th></tr>
+          </thead>
+          <tbody id="cartBody"></tbody>
+        </table>
+        <div class="row" style="margin-top:10px;justify-content:space-between">
+          <div><strong>ድምር፡</strong> <span id="cartTotal">0</span> ብር (<span id="cartWords">ዜሮ ብር</span>)</div>
+          <button onclick="submitTx()">መዝግብ (ለማረጋገጫ ላክ)</button>
+        </div>
+      </div>
+
+      <!-- Movements & Approval -->
+      <div class="card no-print">
+        <h3 style="margin-top:0">የእንቅስቃሴ ዝርዝርና ማጽደቂያ</h3>
+        <table>
+          <thead>
+            <tr><th>ዓይነት</th><th>ተሳታፊ</th><th>ድምር</th><th>ሁኔታ</th><th>ድርጊት</th></tr>
+          </thead>
+          <tbody id="txBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Printable Voucher -->
+      <div id="voucherCard" class="card hidden">
+        <div class="row no-print" style="justify-content:flex-end;margin-bottom:8px">
+          <button onclick="window.print()">Print / አትም</button>
+          <button class="secondary" onclick="closeVoucher()">ዝጋ</button>
+        </div>
+        <div id="voucherContent" class="voucher"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PASSWORDS = { admin: 'admin123', store: 'store123', shop: 'shop123' };
+    const ROLE_LABELS = { admin: 'ሥራ አስኪያጅ', store: 'ስቶር / መጋዘን', shop: 'ሱቅ / ሽያጭ' };
+    const TYPE_LABELS = {
+      IN: 'ዕቃ ገቢ ማድረጊያ ደረሰኝ',
+      TRANSFER: 'ወደ ሱቅ ማውረጃ ሰነድ',
+      CREDIT: 'ዱቤ ሽያጭ ደረሰኝ (Credit Sales Invoice)',
+      SALE: 'ሽያጭ ደረሰኝ (Cash Sales Invoice)'
+    };
+
+    const DEFAULT_STATE = {
+      items: [
+        { code: 'MK-BK-001', name: 'መጽሐፍ ቅዱስ', unit: 'በቁጥር', price: 450, storeQty: 100, shopQty: 20 },
+        { code: 'MK-BK-002', name: 'መዝሙረ ዳዊት', unit: 'በቁጥር', price: 250, storeQty: 150, shopQty: 30 }
+      ],
+      txs: [],
+      cloud: { url: '', key: '' }
+    };
+
+    let state = loadState();
+    let currentRole = null;
+    let cart = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('mk_woldia_state_v1');
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem('mk_woldia_state_v1', JSON.stringify(state));
+      pushCloudState();
+    }
+
+    function getHashRole() {
+      const h = (location.hash || '').replace('#', '').toLowerCase();
+      return ['admin', 'store', 'shop'].includes(h) ? h : null;
+    }
+
+    function initHashRouting() {
+      const hashRole = getHashRole();
+      if (hashRole && hashRole !== 'admin') {
+        roleSelect.value = hashRole;
+      }
+      if (state.cloud?.url) {
+        sbUrl.value = state.cloud.url;
+        sbKey.value = state.cloud.key;
+        syncFromCloud();
+      }
+    }
+
+    function login() {
+      const r = roleSelect.value;
+      const p = passInput.value.trim().toLowerCase();
+      if (p !== PASSWORDS[r]) {
+        alert('የይለፍ ቃል ስህተት ነው።');
+        return;
+      }
+      currentRole = r;
+      location.hash = '#' + r;
+      renderPortal();
+    }
+
+    function logout() {
+      currentRole = null;
+      portal.classList.add('hidden');
+      loginCard.classList.remove('hidden');
+      cloudBar.classList.add('hidden');
+    }
+
+    function copyRoleLink() {
+      const url = `${location.origin}${location.pathname}#${currentRole}`;
+      navigator.clipboard?.writeText(url);
+      alert('ሊንክ ተቀድቷል፡ ' + url);
+    }
+
+    function renderPortal() {
+      loginCard.classList.add('hidden');
+      portal.classList.remove('hidden');
+      activeRoleLabel.textContent = ROLE_LABELS[currentRole];
+      cloudBar.classList.toggle('hidden', currentRole !== 'admin');
+
+      if (currentRole === 'shop') txType.value = 'SALE';
+      if (currentRole === 'store') txType.value = 'IN';
+
+      renderItems();
+      renderCart();
+      renderTxs();
+    }
+
+    function addItem() {
+      const code = itemCode.value.trim();
+      const name = itemName.value.trim();
+      const unit = itemUnit.value.trim() || 'በቁጥር';
+      const price = Number(itemPrice.value || 0);
+      if (!code || !name || price <= 0) return alert('ኮድ፣ ስም እና ዋጋ ያስገቡ።');
+      if (state.items.some(i => i.code === code)) return alert('ይህ ኮድ አለ።');
+      state.items.push({ code, name, unit, price, storeQty: 0, shopQty: 0 });
+      itemCode.value = itemName.value = itemPrice.value = '';
+      saveState();
+      renderItems();
+    }
+
+    function renderItems() {
+      itemsBody.innerHTML = state.items.map(i => `
+        <tr>
+          <td>${i.code}</td><td>${i.name}</td><td>${i.unit}</td>
+          <td>${i.price}</td><td>${i.storeQty}</td><td>${i.shopQty}</td>
+        </tr>
+      `).join('');
+      lineItem.innerHTML = state.items.map(i =>
+        `<option value="${i.code}">${i.code} - ${i.name} (${i.price} ብር)</option>`
+      ).join('');
+    }
+
+    function addLine() {
+      const item = state.items.find(i => i.code === lineItem.value);
+      const qty = Number(lineQty.value || 0);
+      if (!item || qty <= 0) return;
+      cart.push({
+        code: item.code,
+        name: item.name,
+        unit: item.unit,
+        qty,
+        unitPrice: item.price,
+        total: qty * item.price,
+        remark: lineRemark.value.trim()
+      });
+      lineRemark.value = '';
+      renderCart();
+    }
+
+    function renderCart() {
+      cartBody.innerHTML = cart.map((l, idx) => `
+        <tr>
+          <td>${idx + 1}</td><td>${l.code}</td><td>${l.name}</td>
+          <td>${l.qty}</td><td>${l.unit}</td><td>${l.unitPrice}</td>
+          <td>${l.total}</td><td>${l.remark || '-'}</td>
+        </tr>
+      `).join('');
+      const sum = cart.reduce((a, b) => a + b.total, 0);
+      cartTotal.textContent = sum.toLocaleString();
+      cartWords.textContent = numberToAmharic(sum) + ' ብር';
+    }
+
+    function submitTx() {
+      if (!cart.length) return alert('ቢያንስ አንድ ዕቃ ይጨምሩ።');
+      const tx = {
+        id: 'TX-' + Date.now(),
+        type: txType.value,
+        party: txParty.value.trim() || 'አጠቃላይ',
+        cashier: txCashier.value.trim() || ROLE_LABELS[currentRole],
+        lines: [...cart],
+        total: cart.reduce((a, b) => a + b.total, 0),
+        status: currentRole === 'admin' ? 'APPROVED' : 'PENDING',
+        approvedBy: currentRole === 'admin' ? 'ሥራ አስኪያጅ' : null,
+        date: new Date().toLocaleDateString('am-ET')
+      };
+      if (tx.status === 'APPROVED') applyStock(tx);
+      state.txs.unshift(tx);
+      cart = [];
+      txParty.value = txCashier.value = '';
+      saveState();
+      renderItems();
+      renderCart();
+      renderTxs();
+      openVoucher(tx);
+    }
+
+    function applyStock(tx) {
+      for (const l of tx.lines) {
+        const item = state.items.find(i => i.code === l.code);
+        if (!item) continue;
+        if (tx.type === 'IN') item.storeQty += l.qty;
+        if (tx.type === 'TRANSFER') {
+          item.storeQty = Math.max(0, item.storeQty - l.qty);
+          item.shopQty += l.qty;
+        }
+        if (tx.type === 'SALE' || tx.type === 'CREDIT') {
+          item.shopQty = Math.max(0, item.shopQty - l.qty);
+        }
+      }
+    }
+
+    function approveTx(id) {
+      if (currentRole !== 'admin') return;
+      const tx = state.txs.find(t => t.id === id);
+      if (!tx || tx.status === 'APPROVED') return;
+      tx.status = 'APPROVED';
+      tx.approvedBy = 'ሥራ አስኪያጅ';
+      applyStock(tx);
+      saveState();
+      renderItems();
+      renderTxs();
+    }
+
+    function renderTxs() {
+      const visible = currentRole === 'admin'
+        ? state.txs
+        : state.txs.filter(t => (currentRole === 'store' ? ['IN', 'TRANSFER', 'CREDIT'].includes(t.type) : t.type === 'SALE'));
+
+      txBody.innerHTML = visible.map(t => `
+        <tr>
+          <td>${TYPE_LABELS[t.type]}</td>
+          <td>${t.party}</td>
+          <td>${t.total.toLocaleString()}</td>
+          <td><span class="badge ${t.status}">${t.status}</span></td>
+          <td class="row">
+            ${currentRole === 'admin' && t.status === 'PENDING'
+              ? `<button onclick="approveTx('${t.id}')">አጽድቅ</button>` : ''}
+            <button class="secondary" onclick="openVoucherById('${t.id}')">ደረሰኝ</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openVoucherById(id) {
+      const tx = state.txs.find(t => t.id === id);
+      if (tx) openVoucher(tx);
+    }
+
+    function openVoucher(tx) {
+      const isCredit = tx.type === 'CREDIT';
+      const isGoodsIn = tx.type === 'IN';
+      voucherContent.innerHTML = `
+        <div style="text-align:center;border-bottom:2px solid #111827;padding-bottom:8px">
+          <div class="invocation">በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን::</div>
+          <div class="org-title">
+            በኢትዮጵያ ኦርቶዶክስ ተዋህዶ ቤተክርስቲያን በሰንበት ትምህርት ቤቶች ማደራጃ መምሪያ<br/>
+            ማኅበረ ቅዱሳን ወልድያ ማዕከል ኢንቨስትመንትና ሃብት ልማት ቦርድ
+          </div>
+          <h3 style="margin:8px 0 0">${TYPE_LABELS[tx.type]}</h3>
+          <div style="font-size:12px">ቁጥር፡ ${tx.id} | ቀን፡ ${tx.date} | ሁኔታ፡ ${tx.status}</div>
+        </div>
+        <div style="margin:10px 0;font-size:13px">
+          <strong>${isGoodsIn ? 'አስረካቢ/ምንጭ' : 'ለ / ደንበኛ'}፡</strong> ${tx.party}
+        </div>
+        <table>
+          <thead>
+            <tr><th>ተ.ቁ</th><th>ኮድ</th><th>ብዛት</th><th>መለኪያ</th><th>የአንዱ ዋጋ</th><th>ጠቅላላ ዋጋ</th><th>ምርመራ</th></tr>
+          </thead>
+          <tbody>
+            ${tx.lines.map((l, i) => `
+              <tr>
+                <td>${i + 1}</td><td>${l.code}</td><td>${l.qty}</td><td>${l.unit}</td>
+                <td>${l.unitPrice}</td><td>${l.total}</td><td>${l.remark || '-'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div style="margin-top:10px;font-size:13px">
+          <strong>ጠቅላላ ድምር፡</strong> ${tx.total.toLocaleString()} ብር |
+          <strong>በፊደል፡</strong> ${numberToAmharic(tx.total)} ብር
+        </div>
+        <div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:18px;font-size:12px">
+          <div>
+            ${isGoodsIn
+              ? '<div>ተረካቢ፡ _____________________</div><div style="margin-top:8px">አስረካቢ፡ _____________________</div>'
+              : `<div>ገንዘብ ተቀባይ ስምና ፊርማ፡ ${tx.cashier} _____________</div>
+                 ${isCredit ? '<div style="margin-top:6px">አስረካቢ፡ ______ ያጸደቀው፡ ' + (tx.approvedBy || '_____') + ' ተረካቢ፡ ______</div>' : ''}`
+            }
+          </div>
+          <div class="stamp-box">የማኅበሩ ማህተም<br/>(ወልድያ ማዕከል)</div>
+        </div>
+        <div class="footer-copy">1ኛ ቅጅ ለከፋይ &nbsp;|&nbsp; 2ኛ ቅጅ ለሂሳብ ክፍል &nbsp;|&nbsp; 3ኛ ቅጅ ጥራዝ</div>
+      `;
+      voucherCard.classList.remove('hidden');
+    }
+
+    function closeVoucher() { voucherCard.classList.add('hidden'); }
+
+    function numberToAmharic(n) {
+      if (!n) return 'ዜሮ';
+      const u = ['', 'አንድ', 'ሁለት', 'ሶስት', 'አራት', 'አምስት', 'ስድስት', 'ሰባት', 'ስምንት', 'ዘጠኝ'];
+      const t = ['', 'አስር', 'ሃያ', 'ሰላሳ', 'አርባ', 'ሃምሳ', 'ስልሳ', 'ሰባ', 'ሰማንያ', 'ዘጠና'];
+      if (n < 10) return u[n];
+      if (n < 100) return (t[Math.floor(n / 10)] + ' ' + u[n % 10]).trim();
+      if (n < 1000) return (u[Math.floor(n / 100)] + ' መቶ ' + numberToAmharic(n % 100)).trim();
+      if (n < 1000000) return (numberToAmharic(Math.floor(n / 1000)) + ' ሺህ ' + numberToAmharic(n % 1000)).trim();
+      return String(n);
+    }
+
+    function saveCloudConfig() {
+      state.cloud = { url: sbUrl.value.trim(), key: sbKey.value.trim() };
+      saveState();
+      syncStatus.textContent = 'Cloud ተቀምጧል';
+    }
+
+    async function pushCloudState() {
+      if (!state.cloud?.url || !state.cloud?.key) return;
+      try {
+        await fetch(`${state.cloud.url}/rest/v1/app_state?id=eq.woldia`, {
+          method: 'PATCH',
+          headers: {
+            apikey: state.cloud.key,
+            Authorization: `Bearer ${state.cloud.key}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ payload: state })
+        });
+        syncStatus.textContent = 'Cloud ተመሳስሏል';
+      } catch {
+        syncStatus.textContent = 'Cloud ስህተት (Local ተቀምጧል)';
+      }
+    }
+
+    async function syncFromCloud() {
+      if (!state.cloud?.url || !state.cloud?.key) return;
+      try {
+        const res = await fetch(`${state.cloud.url}/rest/v1/app_state?id=eq.woldia&select=payload`, {
+          headers: { apikey: state.cloud.key, Authorization: `Bearer ${state.cloud.key}` }
+        });
+        const rows = await res.json();
+        if (rows?.[0]?.payload) {
+          const cloudCfg = state.cloud;
+          state = { ...rows[0].payload, cloud: cloudCfg };
+          localStorage.setItem('mk_woldia_state_v1', JSON.stringify(state));
+          syncStatus.textContent = 'Cloud ተዘምኗል';
+          if (currentRole) renderPortal();
+        }
+      } catch {
+        syncStatus.textContent = 'ማመሳሰል አልተሳካም';
+      }
+    }
+
+    initHashRouting();
+  </script>
+</body>
+</html>
