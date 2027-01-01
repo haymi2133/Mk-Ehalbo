@@ -9,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
   <script>
     tailwind.config = {
       theme: {
@@ -25,98 +24,74 @@
       },
     };
   </script>
-
   <style>
     body { font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif; background-color: #f3f5f8; }
     .official-stamp { transform: rotate(-7deg); mix-blend-mode: multiply; user-select: none; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-
+    canvas.sig-pad { touch-action: none; background: #fff; cursor: crosshair; }
     @media print {
-      @page { size: A4 landscape; margin: 8mm; }
+      @page { size: A4 portrait; margin: 10mm; }
       body * { visibility: hidden !important; }
-      #print-area, #print-area * {
-        visibility: visible !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
+      #print-area, #print-area * { visibility: visible !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       #print-area {
         position: fixed !important; left: 0 !important; top: 0 !important;
-        width: 100% !important; margin: 0 !important; padding: 14px !important;
-        box-shadow: none !important; border: 3px double #1e3a5f !important; background: #ffffff !important;
+        width: 100% !important; min-height: auto !important; margin: 0 !important; padding: 18px !important;
+        border: 3px double #1e3a5f !important; background: #fff !important;
+        page-break-after: avoid !important; page-break-inside: avoid !important;
       }
       .no-print { display: none !important; }
     }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
-
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
 
-  <!-- ================= LOGIN SCREEN ================= -->
+  <!-- LOGIN -->
   <div id="login-screen" class="min-h-screen flex items-center justify-center p-3 sm:p-6 bg-gradient-to-br from-mkRoyal-dark via-mkRoyal to-mkGreen-dark">
-    <div class="w-full max-w-3xl bg-white rounded-2xl shadow-2xl border-2 border-mkGold/50 overflow-hidden">
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border-2 border-mkGold/50 overflow-hidden">
       <div class="h-2 bg-gradient-to-r from-mkGreen via-mkGold to-mkMaroon"></div>
-      <div class="p-5 sm:p-8">
-        <div class="flex flex-col items-center text-center mb-6 border-b border-slate-200 pb-5">
-          <div class="w-24 h-24 sm:w-28 sm:h-28 mb-3 drop-shadow" id="login-logo-container"></div>
-          <p class="text-xs sm:text-sm font-bold text-mkMaroon tracking-wide">በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን::</p>
-          <h1 class="text-sm sm:text-lg font-extrabold text-mkRoyal-dark mt-1.5 leading-snug max-w-3xl">
-            በኢትዮጵያ ኦርቶዶክስ ተዋህዶ ቤተክርስቲያን በሰንበት ትምህርት ቤቶች ማደራጃ መምሪያ ማኅበረ ቅዱሳን ወልድያ ማዕከል ኢንቨስትመንትና ሃብት ልማት ቦርድ የፋይናንስ እንቅስቃሴ
-          </h1>
+      <div class="p-6 sm:p-8">
+        <div class="flex flex-col items-center text-center mb-6 border-b pb-5">
+          <div class="w-24 h-24 mb-3" id="login-logo-container"></div>
+          <p class="text-xs sm:text-sm font-bold text-mkMaroon">በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን::</p>
+          <h1 class="text-sm sm:text-lg font-extrabold text-mkRoyal-dark mt-1.5">ማኅበረ ቅዱሳን ወልድያ ማዕከል ኢንቨስትመንትና ሃብት ልማት ቦርድ የፋይናንስ እንቅስቃሴ</h1>
           <p class="text-xs text-slate-600 font-bold mt-2" id="login-eth-date"></p>
           <div id="dedicated-link-banner" class="hidden mt-2 px-3 py-1 rounded-full bg-mkGold-soft border border-mkGold/40 text-mkGold-dark text-xs font-bold"></div>
         </div>
-
         <form onsubmit="handleLogin(event)" class="max-w-md mx-auto space-y-4">
           <div id="login-role-selector">
             <label class="block text-xs font-bold text-slate-600 mb-1">የሚገቡበት ክፍል</label>
-            <select id="login-role-select" onchange="selectLoginRole(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-sm">
+            <select id="login-role-select" onchange="selectLoginRole(this.value)" class="w-full px-3 py-2.5 rounded-xl border bg-white font-bold text-sm">
               <option value="admin">ሥራ አስኪያጅ (Admin)</option>
               <option value="store">ስቶር / ስርጭት ባለሙያ</option>
               <option value="shop">የሱቅ ሽያጭ ባለሙያ</option>
             </select>
           </div>
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
-              የይለፍ ቃል — <span id="selected-role-label" class="text-mkRoyal font-extrabold">ሥራ አስኪያጅ</span>
-            </label>
-            <div class="relative">
-              <i data-lucide="lock" class="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input type="password" id="login-password" autocomplete="current-password" required placeholder="የይለፍ ቃል ያስገቡ..."
-                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-mkRoyal focus:ring-2 focus:ring-mkRoyal/20 outline-none font-bold" />
-            </div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">የይለፍ ቃል — <span id="selected-role-label" class="text-mkRoyal font-extrabold">ሥራ አስኪያጅ</span></label>
+            <input type="password" id="login-password" required placeholder="የይለፍ ቃል ያስገቡ..." class="w-full px-4 py-3 rounded-xl border font-bold" />
             <p id="login-error" class="text-xs text-mkMaroon font-bold mt-1.5 hidden">ያስገቡት የይለፍ ቃል ትክክል አይደለም።</p>
           </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-mkRoyal hover:bg-mkRoyal-dark text-white font-bold shadow-lg transition flex items-center justify-center gap-2">
-            <i data-lucide="log-in" class="w-5 h-5"></i><span>ወደ ሲስተሙ ግባ</span>
-          </button>
+          <button type="submit" class="w-full py-3 rounded-xl bg-mkRoyal text-white font-bold shadow-lg">ወደ ሲስተሙ ግባ</button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- ================= MAIN APP SHELL ================= -->
+  <!-- APP SHELL -->
   <div id="app-shell" class="hidden flex-1 flex flex-col min-h-screen">
     <header id="main-header" class="bg-mkRoyal text-white shadow-md sticky top-0 z-30 border-b-4 border-mkGold no-print">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 bg-white rounded-full p-0.5" id="header-logo-container"></div>
+          <div class="w-11 h-11 shrink-0 bg-white rounded-full p-0.5" id="header-logo-container"></div>
           <div class="min-w-0">
-            <p class="text-[10px] sm:text-xs text-amber-300 font-bold truncate">በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን::</p>
-            <h1 class="text-[11px] sm:text-sm font-extrabold leading-tight line-clamp-2 sm:line-clamp-1">
-              ማኅበረ ቅዱሳን ወልድያ ማዕከል ኢንቨስትመንትና ሃብት ልማት ቦርድ የፋይናንስ እንቅስቃሴ
-            </h1>
+            <p class="text-[10px] text-amber-300 font-bold truncate">በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን::</p>
+            <h1 class="text-xs sm:text-sm font-extrabold truncate">ማኅበረ ቅዱሳን ወልድያ ማዕከል ኢንቨስትመንትና ሃብት ልማት ቦርድ</h1>
           </div>
         </div>
-
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="pullFromCloud(true)" id="sync-pill" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[11px] font-bold">Local</button>
-          <span id="active-role-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-white/15 text-xs font-bold border border-white/20"></span>
-          <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-xl bg-mkGold hover:bg-mkGold-dark text-mkRoyal-dark font-bold text-xs flex items-center gap-1 shadow">
-            <i data-lucide="log-out" class="w-4 h-4"></i><span>ውጣ</span>
-          </button>
+          <button type="button" onclick="pullFromCloud(true)" id="sync-pill" class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold">Local</button>
+          <span id="active-role-badge" class="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-white/15 text-xs font-bold"></span>
+          <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-xl bg-mkGold text-mkRoyal-dark font-bold text-xs">ውጣ</button>
         </div>
       </div>
     </header>
@@ -125,341 +100,323 @@
 
       <!-- ============ 1. ADMIN PORTAL ============ -->
       <section id="view-admin" class="hidden space-y-6">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="bg-white rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-extrabold text-mkRoyal-dark text-sm sm:text-base flex items-center gap-2">
-              <i data-lucide="link-2" class="w-4 h-4 text-mkGold"></i>ለስቶር እና ለሱቅ የሚላኩ ልዩ መግቢያ ሊንኮች
-            </h2>
-            <p class="text-xs text-slate-500">እያንዳንዱ ክፍል በራሱ ሊንክ ሲገባ የራሱን ሥራ ብቻ ያያል።</p>
+            <h2 class="font-extrabold text-mkRoyal-dark text-sm sm:text-base">ለስቶር እና ለሱቅ ልዩ መግቢያ ሊንኮች</h2>
+            <p class="text-xs text-slate-500">እያንዳንዱ ክፍል የራሱን ሥራ ብቻ ያያል።</p>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="copyDedicatedLink('store')" class="px-3 py-2 rounded-xl bg-mkGold-soft border border-mkGold/40 text-mkGold-dark text-xs font-bold">የስቶር ሊንክ ቅዳ</button>
-            <button type="button" onclick="copyDedicatedLink('shop')" class="px-3 py-2 rounded-xl bg-mkGreen-soft border border-mkGreen/30 text-mkGreen text-xs font-bold">የሱቅ ሊንክ ቅዳ</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="copyDedicatedLink('store')" class="px-3 py-2 rounded-xl bg-mkGold-soft border text-mkGold-dark text-xs font-bold">የስቶር ሊንክ ቅዳ</button>
+            <button type="button" onclick="copyDedicatedLink('shop')" class="px-3 py-2 rounded-xl bg-mkGreen-soft border text-mkGreen text-xs font-bold">የሱቅ ሊንክ ቅዳ</button>
           </div>
         </div>
 
-        <!-- Live Sales Ticker for Manager -->
-        <div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="text-xs sm:text-sm font-bold text-mkGreen-dark flex items-center gap-2">
-            <i data-lucide="bell-ring" class="w-4 h-4 text-mkGreen"></i>
-            <span>የቅርብ ጊዜ የሱቅ ሽያጭ ማሳወቂያ:</span>
-            <span id="admin-live-sale-msg" class="text-slate-900">ገና አልተመዘገበም</span>
-          </div>
-          <button type="button" onclick="printReport('admin')" class="px-3 py-1.5 rounded-lg bg-mkRoyal text-white text-xs font-bold self-start sm:self-auto">ሪፖርት አትም</button>
+        <div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs sm:text-sm font-bold text-mkGreen-dark">የቅርብ ጊዜ ሽያጭ: <span id="admin-live-sale-msg" class="text-slate-900">ገና አልተመዘገበም</span></div>
+          <button type="button" onclick="printFullReport('admin')" class="px-3 py-1.5 rounded-lg bg-mkRoyal text-white text-xs font-bold">ሙሉ ሪፖርት አትም</button>
         </div>
 
-        <!-- KPIs -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div class="bg-white rounded-2xl p-4 border shadow-sm"><span class="text-xs font-bold text-slate-500">ማረጋገጫ የሚጠብቁ</span><p class="text-2xl font-extrabold text-mkMaroon mt-1" id="kpi-pending">0</p></div>
-          <div class="bg-white rounded-2xl p-4 border shadow-sm"><span class="text-xs font-bold text-slate-500">የተመረጠ ጊዜ ሽያጭ</span><p class="text-xl sm:text-2xl font-extrabold text-mkGreen mt-1" id="kpi-sales">0 ብር</p><p class="text-[11px] text-slate-500" id="kpi-sales-count">0 ደረሰኞች</p></div>
-          <div class="bg-white rounded-2xl p-4 border shadow-sm"><span class="text-xs font-bold text-slate-500">ያልተመለሰ ዱቤ እዳ</span><p class="text-xl sm:text-2xl font-extrabold text-mkGold-dark mt-1" id="kpi-credit">0 ብር</p><p class="text-[11px] text-slate-500" id="kpi-credit-count">0 ዝርዝሮች</p></div>
-          <div class="bg-white rounded-2xl p-4 border shadow-sm"><span class="text-xs font-bold text-slate-500">ስቶር / ሱቅ ቀሪ</span><p class="text-xl sm:text-2xl font-extrabold text-mkRoyal mt-1"><span id="kpi-store-qty">0</span> / <span id="kpi-shop-qty">0</span></p></div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl p-4 border"><span class="text-xs font-bold text-slate-500">ማረጋገጫ የሚጠብቁ</span><p class="text-2xl font-extrabold text-mkMaroon mt-1" id="kpi-pending">0</p></div>
+          <div class="bg-white rounded-2xl p-4 border"><span class="text-xs font-bold text-slate-500">የተመረጠ ጊዜ ሽያጭ</span><p class="text-2xl font-extrabold text-mkGreen mt-1" id="kpi-sales">0 ብር</p><p class="text-[11px] text-slate-500" id="kpi-sales-count">0 ደረሰኞች</p></div>
+          <div class="bg-white rounded-2xl p-4 border"><span class="text-xs font-bold text-slate-500">ያልተመለሰ ዱቤ</span><p class="text-2xl font-extrabold text-mkGold-dark mt-1" id="kpi-credit">0 ብር</p><p class="text-[11px] text-slate-500" id="kpi-credit-count">0 ዝርዝሮች</p></div>
+          <div class="bg-white rounded-2xl p-4 border"><span class="text-xs font-bold text-slate-500">ስቶር / ሱቅ ቀሪ</span><p class="text-2xl font-extrabold text-mkRoyal mt-1"><span id="kpi-store-qty">0</span> / <span id="kpi-shop-qty">0</span></p></div>
         </div>
 
-        <!-- Period Filter for Manager -->
+        <!-- Admin Period Filter -->
         <div class="bg-white rounded-2xl border p-3.5 flex flex-wrap items-end gap-3">
-          <div><label class="text-[11px] font-bold block">የሪፖርት ጊዜ</label>
+          <div><label class="block text-[11px] font-bold">የሪፖርት ጊዜ</label>
             <select id="admin-period" onchange="renderAdmin()" class="px-3 py-2 border rounded-xl text-xs font-bold bg-white">
               <option value="all">አጠቃላይ</option><option value="day">የዛሬ</option><option value="month">የወር</option><option value="quarter">የሩብ ዓመት</option><option value="year">የዓመት</option><option value="range">ከቀን እስከ ቀን</option>
             </select>
           </div>
-          <div><label class="text-[11px] font-bold block">ከ (ኢ.አ)</label><input id="admin-from" type="text" placeholder="1/4/2019" onchange="renderAdmin()" class="px-3 py-2 border rounded-xl text-xs w-28" /></div>
-          <div><label class="text-[11px] font-bold block">እስከ (ኢ.አ)</label><input id="admin-to" type="text" placeholder="30/4/2019" onchange="renderAdmin()" class="px-3 py-2 border rounded-xl text-xs w-28" /></div>
+          <div><label class="block text-[11px] font-bold">ከ (ኢ.አ)</label><input id="admin-from" type="text" placeholder="1/4/2019" onchange="renderAdmin()" class="px-3 py-2 border rounded-xl text-xs w-28" /></div>
+          <div><label class="block text-[11px] font-bold">እስከ (ኢ.አ)</label><input id="admin-to" type="text" placeholder="30/4/2019" onchange="renderAdmin()" class="px-3 py-2 border rounded-xl text-xs w-28" /></div>
         </div>
 
         <div class="flex flex-wrap gap-2 border-b pb-2">
-          <button onclick="switchAdminTab('approvals')" id="admin-tab-approvals" class="admin-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-mkRoyal text-white">ማረጋገጫ <span id="tab-pending-badge" class="ml-1 px-1.5 py-0.5 rounded-full bg-mkMaroon text-white text-[10px]">0</span></button>
-          <button onclick="switchAdminTab('inventory')" id="admin-tab-inventory" class="admin-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border">ስቶርና ሱቅ ንብረት</button>
-          <button onclick="switchAdminTab('cash-sales')" id="admin-tab-cash-sales" class="admin-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border">የሱቅ ሽያጭ ሪፖርት</button>
-          <button onclick="switchAdminTab('credit-sales')" id="admin-tab-credit-sales" class="admin-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border">የዱቤ ክትትል</button>
-          <button onclick="switchAdminTab('receivings')" id="admin-tab-receivings" class="admin-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border">የስቶር ገቢና ማውረድ</button>
-          <button onclick="switchAdminTab('settings')" id="admin-tab-settings" class="admin-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border">ቅንብሮች (Sync/ፓስወርድ/አርማ)</button>
+          <button onclick="switchAdminTab('approvals')" id="admin-tab-approvals" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-mkRoyal text-white">ማረጋገጫ <span id="tab-pending-badge" class="ml-1 px-1.5 py-0.5 rounded-full bg-mkMaroon text-white text-[10px]">0</span></button>
+          <button onclick="switchAdminTab('inventory')" id="admin-tab-inventory" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white border">ስቶርና ሱቅ ንብረት</button>
+          <button onclick="switchAdminTab('cash-sales')" id="admin-tab-cash-sales" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white border">የሱቅ ሽያጭ</button>
+          <button onclick="switchAdminTab('credit-sales')" id="admin-tab-credit-sales" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white border">ዱቤ ክትትል</button>
+          <button onclick="switchAdminTab('receivings')" id="admin-tab-receivings" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white border">ገቢ ሰነዶች</button>
+          <button onclick="switchAdminTab('transfers')" id="admin-tab-transfers" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white border">ወደ ሱቅ ማውረጃ</button>
+          <button onclick="switchAdminTab('settings')" id="admin-tab-settings" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white border">ቅንብሮች</button>
         </div>
 
         <div id="admin-panel-approvals" class="admin-panel space-y-3"><div id="approvals-list" class="space-y-3"></div></div>
+        <div id="admin-panel-inventory" class="admin-panel hidden bg-white rounded-2xl border overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 border-b font-bold"><tr><th class="p-3 text-left">ኮድ</th><th class="p-3 text-left">ስም</th><th class="p-3">መለኪያ</th><th class="p-3 text-right">የተገዛበት</th><th class="p-3 text-right">መሸጫ</th><th class="p-3">ስቶር</th><th class="p-3">ሱቅ</th></tr></thead><tbody id="admin-inventory-table" class="divide-y"></tbody></table></div>
+        <div id="admin-panel-cash-sales" class="admin-panel hidden bg-white rounded-2xl border overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 border-b font-bold"><tr><th class="p-3 text-left">ቁጥር</th><th class="p-3 text-left">ቀን</th><th class="p-3 text-left">ገዢ</th><th class="p-3 text-left">ዕቃዎች</th><th class="p-3 text-right">ጠቅላላ</th><th class="p-3">ደረሰኝ</th></tr></thead><tbody id="admin-cash-table" class="divide-y"></tbody></table></div>
+        <div id="admin-panel-credit-sales" class="admin-panel hidden bg-white rounded-2xl border overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 border-b font-bold"><tr><th class="p-3 text-left">ቁጥር</th><th class="p-3 text-left">ቀን</th><th class="p-3 text-left">ተበዳሪ</th><th class="p-3 text-left">ዕቃዎች</th><th class="p-3 text-right">እዳ</th><th class="p-3">ሁኔታ</th><th class="p-3">መመለስ</th><th class="p-3">ደረሰኝ</th></tr></thead><tbody id="admin-credit-table" class="divide-y"></tbody></table></div>
+        <div id="admin-panel-receivings" class="admin-panel hidden bg-white rounded-2xl border overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 border-b font-bold"><tr><th class="p-3 text-left">ቁጥር</th><th class="p-3 text-left">ቀን</th><th class="p-3 text-left">ምንጭ</th><th class="p-3 text-left">አቅራቢ</th><th class="p-3">ሁኔታ</th><th class="p-3 text-right">ጠቅላላ</th><th class="p-3">ሰነድ</th></tr></thead><tbody id="admin-receiving-table" class="divide-y"></tbody></table></div>
+        <div id="admin-panel-transfers" class="admin-panel hidden bg-white rounded-2xl border overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 border-b font-bold"><tr><th class="p-3 text-left">ቁጥር</th><th class="p-3 text-left">ቀን</th><th class="p-3 text-left">ዕቃዎች</th><th class="p-3">ሁኔታ</th><th class="p-3 text-right">የተገዛበት ድምር</th><th class="p-3 text-right">መሸጫ ድምር</th><th class="p-3">ሰነድ</th></tr></thead><tbody id="admin-transfer-table" class="divide-y"></tbody></table></div>
 
-        <div id="admin-panel-inventory" class="admin-panel hidden bg-white rounded-2xl border shadow-sm overflow-hidden">
-          <div class="p-4 border-b font-bold">የዕቃዎች ቀሪ (ስቶር እና ሱቅ)</div>
-          <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 border-b font-bold"><tr><th class="px-4 py-3">ኮድ</th><th class="px-4 py-3">ስም</th><th class="px-4 py-3">ምድብ</th><th class="px-4 py-3 text-center">መለኪያ</th><th class="px-4 py-3 text-right">ዋጋ</th><th class="px-4 py-3 text-center">ስቶር</th><th class="px-4 py-3 text-center">ሱቅ</th></tr></thead><tbody id="admin-inventory-table" class="divide-y"></tbody></table></div>
-        </div>
-
-        <div id="admin-panel-cash-sales" class="admin-panel hidden bg-white rounded-2xl border shadow-sm overflow-hidden">
-          <div class="p-4 border-b font-bold">የሱቅ የሽያጭ ሪፖርት</div>
-          <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 border-b font-bold"><tr><th class="px-4 py-3">ቁጥር</th><th class="px-4 py-3">ቀን (ኢ.አ)</th><th class="px-4 py-3">ገዢ</th><th class="px-4 py-3">ዕቃዎች</th><th class="px-4 py-3 text-right">ጠቅላላ</th><th class="px-4 py-3 text-center">ደረሰኝ</th></tr></thead><tbody id="admin-cash-table" class="divide-y"></tbody></table></div>
-        </div>
-
-        <div id="admin-panel-credit-sales" class="admin-panel hidden bg-white rounded-2xl border shadow-sm overflow-hidden">
-          <div class="p-4 border-b font-bold">የዱቤ ክትትል (ወረዳ፣ ግንኙነት ጣቢያ፣ ግቢ ጉባኤ፣ ሰንበት ት/ቤት)</div>
-          <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 border-b font-bold"><tr><th class="px-4 py-3">ቁጥር</th><th class="px-4 py-3">ቀን (ኢ.አ)</th><th class="px-4 py-3">ተበዳሪ</th><th class="px-4 py-3 text-right">እዳ</th><th class="px-4 py-3 text-center">ሁኔታ</th><th class="px-4 py-3 text-center">መመለስ</th><th class="px-4 py-3 text-center">ደረሰኝ</th></tr></thead><tbody id="admin-credit-table" class="divide-y"></tbody></table></div>
-        </div>
-
-        <div id="admin-panel-receivings" class="admin-panel hidden bg-white rounded-2xl border shadow-sm overflow-hidden">
-          <div class="p-4 border-b font-bold">የስቶር ገቢ ሰነዶች</div>
-          <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 border-b font-bold"><tr><th class="px-4 py-3">ቁጥር</th><th class="px-4 py-3">ቀን (ኢ.አ)</th><th class="px-4 py-3">አቅራቢ</th><th class="px-4 py-3 text-center">ሁኔታ</th><th class="px-4 py-3 text-right">ጠቅላላ</th><th class="px-4 py-3 text-center">ሰነድ</th></tr></thead><tbody id="admin-receiving-table" class="divide-y"></tbody></table></div>
-        </div>
-
-        <div id="admin-panel-settings" class="admin-panel hidden space-y-6">
-          <div class="bg-white rounded-2xl border p-5 max-w-3xl">
-            <h3 class="font-bold text-base mb-1">የጋራ Cloud Sync (Supabase)</h3>
-            <p class="text-xs text-slate-500 mb-3">በሌላ ስልክ ሲሠሩ ወዲያውኑ ወደ እርስዎ እንዲደርስ <code>app_state</code> (<code>id='woldia'</code>) ያገናኙ።</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-              <input id="sb-url" type="text" placeholder="https://xxxx.supabase.co" class="px-3 py-2 border rounded-xl text-sm" />
-              <input id="sb-key" type="text" placeholder="Supabase Anon Key" class="px-3 py-2 border rounded-xl text-sm" />
-            </div>
+        <div id="admin-panel-settings" class="admin-panel hidden space-y-5">
+          <div class="bg-white rounded-2xl border p-5 max-w-2xl space-y-3">
+            <h3 class="font-bold">Supabase Cloud Sync</h3>
+            <input id="sb-url" type="text" placeholder="https://xxxx.supabase.co" class="w-full px-3 py-2 border rounded-xl text-sm" />
+            <input id="sb-key" type="text" placeholder="Supabase Anon Key" class="w-full px-3 py-2 border rounded-xl text-sm" />
             <div class="flex gap-2">
-              <button type="button" onclick="saveCloudSettings()" class="px-4 py-2 rounded-xl bg-mkRoyal text-white text-xs font-bold">Cloud አስቀምጥ</button>
-              <button type="button" onclick="pullFromCloud(true)" class="px-4 py-2 rounded-xl bg-mkGreen text-white text-xs font-bold">አሁን አመሳስል</button>
+              <button type="button" onclick="saveCloudSettings()" class="px-4 py-2 rounded-xl bg-mkRoyal text-white text-xs font-bold">አስቀምጥ</button>
+              <button type="button" onclick="pullFromCloud(true)" class="px-4 py-2 rounded-xl bg-mkGreen text-white text-xs font-bold">አመሳስል</button>
             </div>
           </div>
-
-          <div class="bg-white rounded-2xl border p-5 max-w-3xl">
-            <h3 class="font-bold text-base mb-2">የማህበሩ አርማ (Logo) እና ማህተም (Stamp)</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="p-4 border rounded-xl bg-slate-50 flex flex-col items-center gap-3">
-                <div class="w-24 h-24 rounded-full bg-white border p-1 flex items-center justify-center overflow-hidden" id="set-preview-logo"></div>
-                <label class="cursor-pointer px-4 py-2 rounded-xl bg-mkRoyal text-white text-xs font-bold">አርማ ምረጥ<input type="file" accept="image/*" class="hidden" onchange="handleAssetUpload(event,'logo')" /></label>
-              </div>
-              <div class="p-4 border rounded-xl bg-slate-50 flex flex-col items-center gap-3">
-                <div class="w-24 h-24 rounded-full bg-white border p-1 flex items-center justify-center overflow-hidden" id="set-preview-stamp"></div>
-                <label class="cursor-pointer px-4 py-2 rounded-xl bg-mkGold text-white text-xs font-bold">ማህተም ምረጥ<input type="file" accept="image/*" class="hidden" onchange="handleAssetUpload(event,'stamp')" /></label>
-              </div>
+          <div class="bg-white rounded-2xl border p-5 max-w-2xl grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 border rounded-xl flex flex-col items-center gap-2">
+              <div class="w-24 h-24 rounded-full border p-1" id="set-preview-logo"></div>
+              <label class="cursor-pointer px-4 py-2 rounded-xl bg-mkRoyal text-white text-xs font-bold">አርማ ምረጥ<input type="file" accept="image/*" class="hidden" onchange="handleAssetUpload(event,'logo')" /></label>
+            </div>
+            <div class="p-4 border rounded-xl flex flex-col items-center gap-2">
+              <div class="w-24 h-24 rounded-full border p-1" id="set-preview-stamp"></div>
+              <label class="cursor-pointer px-4 py-2 rounded-xl bg-mkGold text-white text-xs font-bold">ማህተም ምረጥ<input type="file" accept="image/*" class="hidden" onchange="handleAssetUpload(event,'stamp')" /></label>
             </div>
           </div>
-
-          <div class="bg-white rounded-2xl border p-5 max-w-xl">
-            <h3 class="font-bold text-base mb-3">የይለፍ ቃላት መወሰኛ (Set Passwords)</h3>
-            <form onsubmit="handleAdminPasswordSet(event)" class="space-y-3">
-              <div><label class="text-xs font-bold">ሥራ አስኪያጅ (Admin)</label><input type="password" id="set-pass-admin" class="w-full mt-1 px-3 py-2 border rounded-xl" required /></div>
-              <div><label class="text-xs font-bold">ስቶር (መጀመሪያ የሚሰጠው)</label><input type="password" id="set-pass-store" class="w-full mt-1 px-3 py-2 border rounded-xl" required /></div>
-              <div><label class="text-xs font-bold">ሱቅ (መጀመሪያ የሚሰጠው)</label><input type="password" id="set-pass-shop" class="w-full mt-1 px-3 py-2 border rounded-xl" required /></div>
-              <button type="submit" class="px-5 py-2 rounded-xl bg-mkRoyal text-white text-sm font-bold">አስቀምጥ</button>
-            </form>
-          </div>
+          <form onsubmit="handleAdminPasswordSet(event)" class="bg-white rounded-2xl border p-5 max-w-md space-y-3">
+            <h3 class="font-bold">የይለፍ ቃላት መወሰኛ</h3>
+            <input type="password" id="set-pass-admin" placeholder="Admin password" class="w-full px-3 py-2 border rounded-xl" required />
+            <input type="password" id="set-pass-store" placeholder="Store password" class="w-full px-3 py-2 border rounded-xl" required />
+            <input type="password" id="set-pass-shop" placeholder="Shop password" class="w-full px-3 py-2 border rounded-xl" required />
+            <button type="submit" class="px-5 py-2 rounded-xl bg-mkRoyal text-white text-sm font-bold">አስቀምጥ</button>
+          </form>
         </div>
       </section>
 
       <!-- ============ 2. STORE PORTAL ============ -->
       <section id="view-store" class="hidden space-y-6">
-        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3.5 text-xs sm:text-sm text-amber-900 font-semibold flex flex-wrap items-center justify-between gap-2">
-          <span>ማሳሰቢያ፡ ገቢ፣ ወደ ሱቅ ማውረድ እና ዱቤ <strong>የሥራ አስኪያጅ ማረጋገጫ</strong> ካላገኙ በቀሪ አይጸድቁም።</span>
-          <button type="button" onclick="openSelfPasswordModal('store')" class="px-3 py-1.5 rounded-lg bg-mkGold text-white text-xs font-bold">የራሴን ፓስወርድ ቀይር</button>
+        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <span>ገቢ፣ ወደ ሱቅ ማውረድ እና ዱቤ የሥራ አስኪያጅ ማረጋገጫ ይጠብቃሉ።</span>
+          <button type="button" onclick="openSelfPasswordModal('store')" class="px-3 py-1.5 rounded-lg bg-mkGold text-white text-xs font-bold">ፓስወርድ ቀይር</button>
         </div>
-
         <div class="flex flex-wrap gap-2 border-b pb-2">
-          <button onclick="switchStoreTab('receive')" id="store-tab-receive" class="store-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-mkGold text-white">1. ዕቃ ገቢ</button>
-          <button onclick="switchStoreTab('transfer')" id="store-tab-transfer" class="store-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border">2. ወደ ሱቅ ማውረድ</button>
-          <button onclick="switchStoreTab('credit')" id="store-tab-credit" class="store-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border">3. ዱቤ ሽያጭ</button>
-          <button onclick="switchStoreTab('catalog')" id="store-tab-catalog" class="store-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border">4. አዲስ ኮድና ዕቃ</button>
-          <button onclick="switchStoreTab('reports')" id="store-tab-reports" class="store-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border">5. ሪፖርትና ስቶክ</button>
+          <button onclick="switchStoreTab('receive')" id="store-tab-receive" class="store-tab px-4 py-2 rounded-xl text-xs font-bold bg-mkGold text-white">1. ዕቃ ገቢ</button>
+          <button onclick="switchStoreTab('transfer')" id="store-tab-transfer" class="store-tab px-4 py-2 rounded-xl text-xs font-bold bg-white border">2. ወደ ሱቅ ማውረድ</button>
+          <button onclick="switchStoreTab('credit')" id="store-tab-credit" class="store-tab px-4 py-2 rounded-xl text-xs font-bold bg-white border">3. ዱቤ ሽያጭ</button>
+          <button onclick="switchStoreTab('catalog')" id="store-tab-catalog" class="store-tab px-4 py-2 rounded-xl text-xs font-bold bg-white border">4. አዲስ ኮድ</button>
+          <button onclick="switchStoreTab('reports')" id="store-tab-reports" class="store-tab px-4 py-2 rounded-xl text-xs font-bold bg-white border">5. ሪፖርት</button>
         </div>
 
         <!-- Receive -->
         <div id="store-panel-receive" class="store-panel bg-white rounded-2xl border p-5 space-y-4">
-          <h3 class="font-bold text-lg text-mkRoyal-dark">ዕቃ ገቢ ማድረጊያ</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="text-xs font-bold">አቅራቢ / ምንጭ</label><input id="rcv-supplier" type="text" placeholder="ምሳሌ: ዋና ማዕከል" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm" /></div>
-            <div><label class="text-xs font-bold">ቀን (ኢ.አ — Edit ማድረግ ይቻላል)</label><input id="rcv-date" type="text" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm font-bold" /></div>
+          <h3 class="font-bold text-base text-mkRoyal-dark">ዕቃ ገቢ ማድረጊያ (ምንጭ መለያ ያለው)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="text-xs font-bold">ምንጭ</label>
+              <select id="rcv-source" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm bg-white">
+                <option value="ከዋና ማዕከል">ከዋና ማዕከል</option>
+                <option value="ከሌላ ግዢ / አቅራቢ">ከሌላ ግዢ / አቅራቢ</option>
+              </select>
+            </div>
+            <div><label class="text-xs font-bold">ከየት እንደተገዛ / አቅራቢ</label><input id="rcv-supplier" placeholder="ለምሳሌ: አዲስ አበባ / ዋና ማዕከል" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm" /></div>
+            <div><label class="text-xs font-bold">ቀን (ኢ.አ — Edit)</label><input id="rcv-date" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm font-bold" /></div>
           </div>
-          <div class="p-3 rounded-xl bg-slate-50 border grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
-            <div class="col-span-2"><label class="text-[11px] font-bold">ዕቃ</label><select id="rcv-item" class="w-full mt-1 px-2.5 py-2 border rounded-lg bg-white text-xs item-dropdown"></select></div>
-            <div><label class="text-[11px] font-bold">ብዛት</label><input id="rcv-qty" type="number" min="1" value="1" class="w-full mt-1 px-2.5 py-2 border rounded-lg text-xs font-bold" /></div>
-            <div><label class="text-[11px] font-bold">የአንዱ ዋጋ</label><input id="rcv-price" type="number" min="0" step="0.01" class="w-full mt-1 px-2.5 py-2 border rounded-lg text-xs font-bold" /></div>
-            <div><label class="text-[11px] font-bold">ምርመራ</label><input id="rcv-note" type="text" class="w-full mt-1 px-2.5 py-2 border rounded-lg text-xs" /></div>
-            <button type="button" onclick="addCartItem('receive')" class="px-3 py-2 rounded-lg bg-mkRoyal text-white text-xs font-bold">ዕቃ ጨምር</button>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end bg-slate-50 p-3 rounded-xl border">
+            <select id="rcv-item" class="col-span-2 px-2.5 py-2 border rounded-lg text-xs item-dropdown"></select>
+            <input id="rcv-qty" type="number" min="1" value="1" placeholder="ብዛት" class="px-2.5 py-2 border rounded-lg text-xs" />
+            <input id="rcv-price" type="number" min="0" step="0.01" placeholder="የተገዛበት ዋጋ" class="px-2.5 py-2 border rounded-lg text-xs" />
+            <input id="rcv-note" placeholder="ምርመራ" class="px-2.5 py-2 border rounded-lg text-xs" />
+            <button type="button" onclick="addCartItem('receive')" class="px-3 py-2 rounded-lg bg-mkRoyal text-white text-xs font-bold">ጨምር</button>
           </div>
-          <div class="overflow-x-auto"><table class="w-full text-xs border"><thead class="bg-slate-100"><tr><th class="p-2 border">ተ.ቁ</th><th class="p-2 border">ኮድ</th><th class="p-2 border text-left">ስም</th><th class="p-2 border">ብዛት</th><th class="p-2 border">መለኪያ</th><th class="p-2 border text-right">ዋጋ</th><th class="p-2 border text-right">ጠቅላላ</th><th class="p-2 border">ምርመራ</th><th class="p-2 border">አጥፋ</th></tr></thead><tbody id="cart-receive-body"></tbody></table></div>
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t">
-            <div><p class="text-sm font-extrabold">ጠቅላላ: <span id="cart-receive-total">0</span> ብር</p><p class="text-xs text-mkGold-dark font-bold" id="cart-receive-words">ዜሮ ብር ብቻ</p></div>
+          <div class="overflow-x-auto"><table class="w-full text-xs border"><thead class="bg-slate-100"><tr><th class="p-2 border">ተ.ቁ</th><th class="p-2 border">ኮድ</th><th class="p-2 border">ስም</th><th class="p-2 border">ብዛት</th><th class="p-2 border">መለኪያ</th><th class="p-2 border">ዋጋ</th><th class="p-2 border">ጠቅላላ</th><th class="p-2 border">ምርመራ</th><th class="p-2 border">አጥፋ</th></tr></thead><tbody id="cart-receive-body"></tbody></table></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t">
+            <div><label class="text-xs font-bold">የተረካቢ ስም</label><input id="rcv-receiver-name" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm" /></div>
+            <div><label class="text-xs font-bold">የተረካቢ ፊርማ</label><div class="border rounded-xl overflow-hidden mt-1"><canvas id="sig-rcv" class="sig-pad w-full h-24"></canvas></div><button type="button" onclick="clearSig('sig-rcv')" class="text-[11px] text-mkMaroon font-bold mt-1">ፊርማ አጽዳ</button></div>
+          </div>
+          <div class="flex flex-wrap justify-between items-center gap-3 pt-2 border-t">
+            <div><strong>ድምር: <span id="cart-receive-total">0</span> ብር</strong> — <span id="cart-receive-words" class="text-xs"></span></div>
             <button type="button" onclick="submitReceiving()" class="px-5 py-2.5 rounded-xl bg-mkGold text-white text-sm font-bold">ለሥራ አስኪያጅ ላክ</button>
           </div>
         </div>
 
         <!-- Transfer -->
         <div id="store-panel-transfer" class="store-panel hidden bg-white rounded-2xl border p-5 space-y-4">
-          <h3 class="font-bold text-lg text-mkRoyal-dark">ወደ ሱቅ ዕቃ ማውረጃ</h3>
+          <h3 class="font-bold text-base text-mkRoyal-dark">ወደ ሱቅ ማውረጃ (የተገዛበትና መሸጫ ዋጋ + 2 ፊርማ)</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="text-xs font-bold">ማስታወሻ</label><input id="tr-header-note" type="text" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm" /></div>
-            <div><label class="text-xs font-bold">ቀን (ኢ.አ — Edit ማድረግ ይቻላል)</label><input id="tr-date" type="text" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm font-bold" /></div>
+            <div><label class="text-xs font-bold">ማስታወሻ</label><input id="tr-header-note" placeholder="ወደ ሱቅ ማውረድ" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm" /></div>
+            <div><label class="text-xs font-bold">ቀን (ኢ.አ — Edit)</label><input id="tr-date" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm font-bold" /></div>
           </div>
-          <div class="p-3 rounded-xl bg-slate-50 border grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
-            <div class="col-span-2"><label class="text-[11px] font-bold">ዕቃ (ከስቶር)</label><select id="tr-item" class="w-full mt-1 px-2.5 py-2 border rounded-lg bg-white text-xs item-dropdown"></select></div>
-            <div><label class="text-[11px] font-bold">ብዛት</label><input id="tr-qty" type="number" min="1" value="1" class="w-full mt-1 px-2.5 py-2 border rounded-lg text-xs font-bold" /></div>
-            <div><label class="text-[11px] font-bold">ምርመራ</label><input id="tr-note" type="text" class="w-full mt-1 px-2.5 py-2 border rounded-lg text-xs" /></div>
-            <button type="button" onclick="addCartItem('transfer')" class="px-3 py-2 rounded-lg bg-mkRoyal text-white text-xs font-bold">ዕቃ ጨምር</button>
+          <div class="grid grid-cols-2 sm:grid-cols-7 gap-2 items-end bg-slate-50 p-3 rounded-xl border">
+            <select id="tr-item" class="col-span-2 px-2.5 py-2 border rounded-lg text-xs item-dropdown"></select>
+            <div><label class="text-[10px] font-bold">ብዛት</label><input id="tr-qty" type="number" min="1" value="1" class="w-full px-2 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-[10px] font-bold">የተገዛበት</label><input id="tr-cost" type="number" min="0" step="0.01" class="w-full px-2 py-2 border rounded-lg text-xs" /></div>
+            <div><label class="text-[10px] font-bold">መሸጫ</label><input id="tr-price" type="number" min="0" step="0.01" class="w-full px-2 py-2 border rounded-lg text-xs" /></div>
+            <input id="tr-note" placeholder="ምርመራ" class="px-2 py-2 border rounded-lg text-xs" />
+            <button type="button" onclick="addCartItem('transfer')" class="px-3 py-2 rounded-lg bg-mkRoyal text-white text-xs font-bold">ጨምር</button>
           </div>
-          <div class="overflow-x-auto"><table class="w-full text-xs border"><thead class="bg-slate-100"><tr><th class="p-2 border">ተ.ቁ</th><th class="p-2 border">ኮድ</th><th class="p-2 border text-left">ስም</th><th class="p-2 border">ብዛት</th><th class="p-2 border">መለኪያ</th><th class="p-2 border">ምርመራ</th><th class="p-2 border">አጥፋ</th></tr></thead><tbody id="cart-transfer-body"></tbody></table></div>
-          <div class="flex justify-end pt-2 border-t"><button type="button" onclick="submitTransfer()" class="px-5 py-2.5 rounded-xl bg-mkRoyal text-white text-sm font-bold">ለሥራ አስኪያጅ ላክ</button></div>
+          <div class="overflow-x-auto"><table class="w-full text-xs border"><thead class="bg-slate-100"><tr><th class="p-2 border">ተ.ቁ</th><th class="p-2 border">ኮድ</th><th class="p-2 border">ስም</th><th class="p-2 border">ብዛት</th><th class="p-2 border">የተገዛበት (አንዱ)</th><th class="p-2 border">የተገዛበት ድምር</th><th class="p-2 border">መሸጫ (አንዱ)</th><th class="p-2 border">መሸጫ ድምር</th><th class="p-2 border">አጥፋ</th></tr></thead><tbody id="cart-transfer-body"></tbody></table></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t">
+            <div><label class="text-xs font-bold">የአስረካቢ (ስቶር) ስም</label><input id="tr-giver-name" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm" /><div class="border rounded-xl overflow-hidden mt-1"><canvas id="sig-tr-giver" class="sig-pad w-full h-24"></canvas></div><button type="button" onclick="clearSig('sig-tr-giver')" class="text-[11px] text-mkMaroon font-bold mt-1">ፊርማ አጽዳ</button></div>
+            <div><label class="text-xs font-bold">የተቀባይ (ሱቅ) ስም</label><input id="tr-receiver-name" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm" /><div class="border rounded-xl overflow-hidden mt-1"><canvas id="sig-tr-receiver" class="sig-pad w-full h-24"></canvas></div><button type="button" onclick="clearSig('sig-tr-receiver')" class="text-[11px] text-mkMaroon font-bold mt-1">ፊርማ አጽዳ</button></div>
+          </div>
+          <div class="flex flex-wrap justify-between items-center gap-3 pt-2 border-t">
+            <div class="text-xs sm:text-sm font-bold">የተገዛበት ድምር: <span id="cart-transfer-cost-total">0</span> ብር &nbsp;|&nbsp; መሸጫ ድምር: <span id="cart-transfer-sell-total" class="text-mkGreen">0</span> ብር</div>
+            <button type="button" onclick="submitTransfer()" class="px-5 py-2.5 rounded-xl bg-mkRoyal text-white text-sm font-bold">ለሥራ አስኪያጅ ላክ</button>
+          </div>
         </div>
 
         <!-- Credit -->
         <div id="store-panel-credit" class="store-panel hidden bg-white rounded-2xl border p-5 space-y-4">
-          <h3 class="font-bold text-lg text-mkMaroon">የዱቤ ሽያጭ መመዝገቢያ</h3>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div><label class="text-xs font-bold">ምድብ</label>
-              <select id="cr-category" onchange="populateCreditEntities()" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm bg-white">
-                <option value="ወረዳ ማዕከላት">ወረዳ ማዕከላት</option>
-                <option value="ግንኙነት ጣቢያ">ግንኙነት ጣቢያ</option>
-                <option value="ግቢ ጉባኤያት">ግቢ ጉባኤያት</option>
-                <option value="ሰንበት ትምህርት ቤት">ሰንበት ትምህርት ቤት</option>
-              </select>
-            </div>
-            <div><label class="text-xs font-bold">ስም ይምረጡ</label><select id="cr-entity" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm bg-white"></select></div>
-            <div><label class="text-xs font-bold">አዲስ ስም (ካለ)</label><div class="flex gap-1 mt-1"><input id="cr-new-entity" type="text" placeholder="አዲስ ስም..." class="w-full px-2.5 py-2 border rounded-xl text-sm" /><button type="button" onclick="addCreditEntity()" class="px-2.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">+</button></div></div>
-            <div><label class="text-xs font-bold">የወሰዱበት ቀን (ኢ.አ)</label><input id="cr-date" type="text" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm font-bold" /></div>
+            <select id="cr-category" onchange="populateCreditEntities()" class="px-3 py-2 border rounded-xl text-sm bg-white">
+              <option value="ወረዳ ማዕከላት">ወረዳ ማዕከላት</option><option value="ግንኙነት ጣቢያ">ግንኙነት ጣቢያ</option><option value="ግቢ ጉባኤያት">ግቢ ጉባኤያት</option><option value="ሰንበት ትምህርት ቤት">ሰንበት ትምህርት ቤት</option>
+            </select>
+            <select id="cr-entity" class="px-3 py-2 border rounded-xl text-sm bg-white"></select>
+            <div class="flex gap-1"><input id="cr-new-entity" placeholder="አዲስ ስም..." class="w-full px-2.5 py-2 border rounded-xl text-sm" /><button type="button" onclick="addCreditEntity()" class="px-2.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">+</button></div>
+            <input id="cr-date" class="px-3 py-2 border rounded-xl text-sm font-bold" />
           </div>
-          <div class="p-3 rounded-xl bg-slate-50 border grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
-            <div class="col-span-2"><label class="text-[11px] font-bold">ዕቃ</label><select id="cr-item" class="w-full mt-1 px-2.5 py-2 border rounded-lg bg-white text-xs item-dropdown"></select></div>
-            <div><label class="text-[11px] font-bold">ብዛት</label><input id="cr-qty" type="number" min="1" value="1" class="w-full mt-1 px-2.5 py-2 border rounded-lg text-xs font-bold" /></div>
-            <div><label class="text-[11px] font-bold">የአንዱ ዋጋ</label><input id="cr-price" type="number" min="0" step="0.01" class="w-full mt-1 px-2.5 py-2 border rounded-lg text-xs font-bold" /></div>
-            <div><label class="text-[11px] font-bold">ምርመራ</label><input id="cr-note" type="text" class="w-full mt-1 px-2.5 py-2 border rounded-lg text-xs" /></div>
-            <button type="button" onclick="addCartItem('credit')" class="px-3 py-2 rounded-lg bg-mkMaroon text-white text-xs font-bold">ዕቃ ጨምር</button>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end bg-slate-50 p-3 rounded-xl border">
+            <select id="cr-item" class="col-span-2 px-2.5 py-2 border rounded-lg text-xs item-dropdown"></select>
+            <input id="cr-qty" type="number" min="1" value="1" class="px-2.5 py-2 border rounded-lg text-xs" />
+            <input id="cr-price" type="number" min="0" step="0.01" class="px-2.5 py-2 border rounded-lg text-xs" />
+            <input id="cr-note" placeholder="ምርመራ" class="px-2.5 py-2 border rounded-lg text-xs" />
+            <button type="button" onclick="addCartItem('credit')" class="px-3 py-2 rounded-lg bg-mkMaroon text-white text-xs font-bold">ጨምር</button>
           </div>
-          <div class="overflow-x-auto"><table class="w-full text-xs border"><thead class="bg-slate-100"><tr><th class="p-2 border">ተ.ቁ</th><th class="p-2 border">ኮድ</th><th class="p-2 border text-left">ስም</th><th class="p-2 border">ብዛት</th><th class="p-2 border">መለኪያ</th><th class="p-2 border text-right">ዋጋ</th><th class="p-2 border text-right">ጠቅላላ</th><th class="p-2 border">ምርመራ</th><th class="p-2 border">አጥፋ</th></tr></thead><tbody id="cart-credit-body"></tbody></table></div>
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t">
-            <div><p class="text-sm font-extrabold text-mkMaroon">ጠቅላላ: <span id="cart-credit-total">0</span> ብር</p><p class="text-xs font-bold" id="cart-credit-words">ዜሮ ብር ብቻ</p></div>
+          <div class="overflow-x-auto"><table class="w-full text-xs border"><thead class="bg-slate-100"><tr><th class="p-2 border">ተ.ቁ</th><th class="p-2 border">ኮድ</th><th class="p-2 border">ስም</th><th class="p-2 border">ብዛት</th><th class="p-2 border">መለኪያ</th><th class="p-2 border">ዋጋ</th><th class="p-2 border">ጠቅላላ</th><th class="p-2 border">ምርመራ</th><th class="p-2 border">አጥፋ</th></tr></thead><tbody id="cart-credit-body"></tbody></table></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t">
+            <div><label class="text-xs font-bold">የገንዘብ / ንብረት ተቀባይ ስም</label><input id="cr-receiver-name" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm" /></div>
+            <div><label class="text-xs font-bold">ፊርማ</label><div class="border rounded-xl overflow-hidden mt-1"><canvas id="sig-cr" class="sig-pad w-full h-24"></canvas></div><button type="button" onclick="clearSig('sig-cr')" class="text-[11px] text-mkMaroon font-bold mt-1">ፊርማ አጽዳ</button></div>
+          </div>
+          <div class="flex flex-wrap justify-between items-center gap-3 pt-2 border-t">
+            <div><strong>ድምር: <span id="cart-credit-total">0</span> ብር</strong> — <span id="cart-credit-words" class="text-xs"></span></div>
             <button type="button" onclick="submitCredit()" class="px-5 py-2.5 rounded-xl bg-mkMaroon text-white text-sm font-bold">ለሥራ አስኪያጅ ላክ</button>
           </div>
         </div>
 
         <!-- Catalog -->
-        <div id="store-panel-catalog" class="store-panel hidden bg-white rounded-2xl border p-5 max-w-2xl">
-          <h3 class="font-bold text-lg mb-3">አዲስ መፅሐፍ / ዕቃ በኮድ</h3>
-          <form onsubmit="handleAddCatalogItem(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="text-xs font-bold">ልዩ ኮድ</label><input id="cat-code" required placeholder="MK-BK-005" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm font-mono uppercase" /></div>
-            <div><label class="text-xs font-bold">ምድብ</label><select id="cat-category" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm bg-white"><option>መፅሐፍ</option><option>ንዋየ ቅድሳት</option><option>አልባሳት</option><option>መባ</option></select></div>
-            <div class="sm:col-span-2"><label class="text-xs font-bold">ስም</label><input id="cat-name" required class="w-full mt-1 px-3 py-2 border rounded-xl text-sm" /></div>
-            <div><label class="text-xs font-bold">መለኪያ</label><select id="cat-unit" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm bg-white"><option>ፍሬ</option><option>ቅጅ</option><option>ጥንድ</option><option>ፓኬት</option></select></div>
-            <div><label class="text-xs font-bold">ዋጋ (ብር)</label><input id="cat-price" type="number" min="0" step="0.01" required class="w-full mt-1 px-3 py-2 border rounded-xl text-sm font-bold" /></div>
-            <div class="sm:col-span-2"><button type="submit" class="px-5 py-2.5 rounded-xl bg-mkRoyal text-white text-sm font-bold">መዝግብ</button></div>
+        <div id="store-panel-catalog" class="store-panel hidden bg-white rounded-2xl border p-5 max-w-xl">
+          <form onsubmit="handleAddCatalogItem(event)" class="space-y-3">
+            <input id="cat-code" required placeholder="ኮድ (MK-BK-005)" class="w-full px-3 py-2 border rounded-xl text-sm uppercase" />
+            <select id="cat-category" class="w-full px-3 py-2 border rounded-xl text-sm bg-white"><option>መፅሐፍ</option><option>ንዋየ ቅድሳት</option><option>አልባሳት</option><option>መባ</option></select>
+            <input id="cat-name" required placeholder="ስም" class="w-full px-3 py-2 border rounded-xl text-sm" />
+            <select id="cat-unit" class="w-full px-3 py-2 border rounded-xl text-sm bg-white"><option>ቅጅ</option><option>ፍሬ</option><option>ፓኬት</option></select>
+            <input id="cat-cost" type="number" min="0" step="0.01" required placeholder="የተገዛበት ዋጋ" class="w-full px-3 py-2 border rounded-xl text-sm" />
+            <input id="cat-price" type="number" min="0" step="0.01" required placeholder="መሸጫ ዋጋ" class="w-full px-3 py-2 border rounded-xl text-sm" />
+            <button type="submit" class="px-5 py-2 rounded-xl bg-mkRoyal text-white text-sm font-bold">መዝግብ</button>
           </form>
         </div>
 
-        <!-- Store Reports & Stock -->
+        <!-- Store Reports -->
         <div id="store-panel-reports" class="store-panel hidden bg-white rounded-2xl border p-5 space-y-4">
-          <div class="flex flex-wrap items-end justify-between gap-3">
+          <div class="flex flex-wrap gap-2 justify-between">
             <div class="flex flex-wrap gap-2">
-              <select id="store-period" onchange="renderStoreHistory()" class="px-3 py-2 border rounded-xl text-xs font-bold bg-white">
-                <option value="all">አጠቃላይ</option><option value="day">የዛሬ</option><option value="month">የወር</option><option value="quarter">የሩብ ዓመት</option><option value="year">የዓመት</option><option value="range">ከቀን እስከ ቀን</option>
-              </select>
-              <input id="store-from" type="text" placeholder="ከ (ኢ.አ)" onchange="renderStoreHistory()" class="px-3 py-2 border rounded-xl text-xs w-28" />
-              <input id="store-to" type="text" placeholder="እስከ (ኢ.አ)" onchange="renderStoreHistory()" class="px-3 py-2 border rounded-xl text-xs w-28" />
+              <select id="store-period" onchange="renderStore()" class="px-3 py-2 border rounded-xl text-xs font-bold bg-white"><option value="all">አጠቃላይ</option><option value="day">የዛሬ</option><option value="month">የወር</option><option value="quarter">ሩብ ዓመት</option><option value="year">ዓመት</option><option value="range">ክልል</option></select>
+              <input id="store-from" placeholder="ከ (ኢ.አ)" onchange="renderStore()" class="px-2.5 py-2 border rounded-xl text-xs w-24" />
+              <input id="store-to" placeholder="እስከ (ኢ.አ)" onchange="renderStore()" class="px-2.5 py-2 border rounded-xl text-xs w-24" />
             </div>
-            <button type="button" onclick="printReport('store')" class="px-4 py-2 rounded-xl bg-mkGold text-white text-xs font-bold">የስቶክና ሪፖርት ፕሪንት</button>
+            <button type="button" onclick="printFullReport('store')" class="px-4 py-2 rounded-xl bg-mkGold text-white text-xs font-bold">የስቶር ሙሉ ሪፖርት ፕሪንት</button>
           </div>
-          <div class="overflow-x-auto"><table class="w-full text-xs border"><thead class="bg-slate-100"><tr><th class="p-2 border">ኮድ</th><th class="p-2 border text-left">ስም</th><th class="p-2 border">ስቶር ቀሪ</th><th class="p-2 border">ሱቅ ቀሪ</th></tr></thead><tbody id="store-stock-summary"></tbody></table></div>
+          <div class="overflow-x-auto"><table class="w-full text-xs border"><thead class="bg-slate-100"><tr><th class="p-2 border">ኮድ</th><th class="p-2 border">ስም</th><th class="p-2 border">ስቶር ቀሪ</th><th class="p-2 border">ሱቅ ቀሪ</th></tr></thead><tbody id="store-stock-summary"></tbody></table></div>
         </div>
 
-        <!-- Store History -->
-        <div class="bg-white rounded-2xl border shadow-sm overflow-hidden">
-          <div class="p-4 border-b font-bold">የስቶር እንቅስቃሴዎች</div>
-          <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 border-b font-bold"><tr><th class="px-4 py-2.5">ቁጥር</th><th class="px-4 py-2.5">ቀን (ኢ.አ)</th><th class="px-4 py-2.5">አይነት</th><th class="px-4 py-2.5">ዝርዝር</th><th class="px-4 py-2.5 text-center">ሁኔታ</th><th class="px-4 py-2.5 text-center">ሰነድ</th></tr></thead><tbody id="store-history-table" class="divide-y"></tbody></table></div>
-        </div>
+        <div class="bg-white rounded-2xl border overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 border-b font-bold"><tr><th class="p-3 text-left">ቁጥር</th><th class="p-3 text-left">ቀን</th><th class="p-3 text-left">አይነት</th><th class="p-3 text-left">ዝርዝር</th><th class="p-3">ሁኔታ</th><th class="p-3">ሰነድ</th></tr></thead><tbody id="store-history-table" class="divide-y"></tbody></table></div>
       </section>
 
       <!-- ============ 3. SHOP PORTAL ============ -->
       <section id="view-shop" class="hidden space-y-6">
-        <div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 text-xs sm:text-sm text-mkGreen-dark font-semibold flex flex-wrap items-center justify-between gap-2">
-          <span>ሱቅ ላይ የሚሸጠው ከስቶር ተጸድቆ የወረደው ብቻ ነው።</span>
-          <div class="flex gap-2">
-            <button type="button" onclick="printShopStock()" class="px-3 py-1.5 rounded-lg bg-mkRoyal text-white text-xs font-bold">የሱቅ ስቶክ ፕሪንት</button>
-            <button type="button" onclick="openSelfPasswordModal('shop')" class="px-3 py-1.5 rounded-lg bg-mkGreen text-white text-xs font-bold">የራሴን ፓስወርድ ቀይር</button>
+        <div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <span>ከስቶር የወረደው ብቻ ይሸጣል።</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openShopStockModal()" class="px-3 py-1.5 rounded-lg bg-mkRoyal text-white text-xs font-bold">የሱቅ ስቶክ ክፈት (Open Stock)</button>
+            <button type="button" onclick="openSelfPasswordModal('shop')" class="px-3 py-1.5 rounded-lg bg-mkGreen text-white text-xs font-bold">ፓስወርድ ቀይር</button>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl border p-5 space-y-4">
-          <h3 class="font-bold text-lg text-mkGreen-dark">የእጅ በእጅ ሽያጭ መመዝገቢያ (Cash Sales Invoice)</h3>
+          <h3 class="font-bold text-lg text-mkGreen-dark">አዲስ የእጅ በእጅ ሽያጭ (ለእያንዳንዱ ገዥ የራሱ ደረሰኝ)</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="text-xs font-bold">የገዢው ሙሉ ስም</label><input id="sale-buyer" type="text" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm" /></div>
-            <div><label class="text-xs font-bold">ቀን (ኢ.አ — Edit ማድረግ ይቻላል)</label><input id="sale-date" type="text" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm font-bold" /></div>
+            <div><label class="text-xs font-bold">የገዢው ሙሉ ስም</label><input id="sale-buyer" placeholder="የአሁኑ ገዢ ስም..." class="w-full mt-1 px-3 py-2 border rounded-xl text-sm font-bold" /></div>
+            <div><label class="text-xs font-bold">ቀን (ኢ.አ — Edit)</label><input id="sale-date" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm font-bold" /></div>
           </div>
-          <div class="p-3 rounded-xl bg-mkGreen-soft/60 border border-mkGreen/20 grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
-            <div class="col-span-2"><label class="text-[11px] font-bold">ዕቃ (ከሱቅ ስቶክ)</label><select id="sale-item" class="w-full mt-1 px-2.5 py-2 border rounded-lg bg-white text-xs shop-item-dropdown"></select></div>
-            <div><label class="text-[11px] font-bold">ብዛት</label><input id="sale-qty" type="number" min="1" value="1" class="w-full mt-1 px-2.5 py-2 border rounded-lg text-xs font-bold" /></div>
-            <div><label class="text-[11px] font-bold">ዋጋ</label><input id="sale-price" type="number" min="0" step="0.01" class="w-full mt-1 px-2.5 py-2 border rounded-lg text-xs font-bold" /></div>
-            <div><label class="text-[11px] font-bold">ምርመራ</label><input id="sale-note" type="text" class="w-full mt-1 px-2.5 py-2 border rounded-lg text-xs" /></div>
-            <button type="button" onclick="addCartItem('sale')" class="px-3 py-2 rounded-lg bg-mkGreen text-white text-xs font-bold">ዕቃ ጨምር</button>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end bg-mkGreen-soft/60 p-3 rounded-xl border border-mkGreen/20">
+            <select id="sale-item" class="col-span-2 px-2.5 py-2 border rounded-lg text-xs shop-item-dropdown"></select>
+            <input id="sale-qty" type="number" min="1" value="1" class="px-2.5 py-2 border rounded-lg text-xs" />
+            <input id="sale-price" type="number" min="0" step="0.01" class="px-2.5 py-2 border rounded-lg text-xs" />
+            <input id="sale-note" placeholder="ምርመራ" class="px-2.5 py-2 border rounded-lg text-xs" />
+            <button type="button" onclick="addCartItem('sale')" class="px-3 py-2 rounded-lg bg-mkGreen text-white text-xs font-bold">ጨምር</button>
           </div>
-          <div class="overflow-x-auto"><table class="w-full text-xs border"><thead class="bg-mkGreen text-white"><tr><th class="p-2 border">ተ.ቁ</th><th class="p-2 border">ኮድ</th><th class="p-2 border text-left">ስም</th><th class="p-2 border">ብዛት</th><th class="p-2 border">መለኪያ</th><th class="p-2 border text-right">ዋጋ</th><th class="p-2 border text-right">ጠቅላላ</th><th class="p-2 border">ምርመራ</th><th class="p-2 border">አጥፋ</th></tr></thead><tbody id="cart-sale-body"></tbody></table></div>
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t">
-            <div><p class="text-base font-extrabold text-mkGreen-dark">ጠቅላላ: <span id="cart-sale-total">0</span> ብር</p><p class="text-xs text-mkGold-dark font-bold" id="cart-sale-words">ዜሮ ብር ብቻ</p></div>
-            <button type="button" onclick="submitCashSale()" class="px-6 py-3 rounded-xl bg-mkGreen text-white text-sm font-bold flex items-center gap-2"><i data-lucide="printer" class="w-4 h-4"></i><span>መዝግብ እና ደረሰኝ አትም</span></button>
+          <div class="overflow-x-auto"><table class="w-full text-xs border"><thead class="bg-mkGreen text-white"><tr><th class="p-2 border">ተ.ቁ</th><th class="p-2 border">ኮድ</th><th class="p-2 border">ስም</th><th class="p-2 border">ብዛት</th><th class="p-2 border">መለኪያ</th><th class="p-2 border">ዋጋ</th><th class="p-2 border">ጠቅላላ</th><th class="p-2 border">ምርመራ</th><th class="p-2 border">አጥፋ</th></tr></thead><tbody id="cart-sale-body"></tbody></table></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t">
+            <div><label class="text-xs font-bold">የገንዘብ ተቀባይ ስም</label><input id="sale-cashier-name" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm" /></div>
+            <div><label class="text-xs font-bold">የገንዘብ ተቀባይ ፊርማ</label><div class="border rounded-xl overflow-hidden mt-1"><canvas id="sig-sale" class="sig-pad w-full h-24"></canvas></div><button type="button" onclick="clearSig('sig-sale')" class="text-[11px] text-mkMaroon font-bold mt-1">ፊርማ አጽዳ</button></div>
+          </div>
+
+          <div class="flex flex-wrap justify-between items-center gap-3 pt-2 border-t">
+            <div><strong class="text-base text-mkGreen-dark">ድምር: <span id="cart-sale-total">0</span> ብር</strong> — <span id="cart-sale-words" class="text-xs"></span></div>
+            <button type="button" onclick="submitCashSale()" class="px-6 py-3 rounded-xl bg-mkGreen text-white text-sm font-bold">መዝግብ እና ደረሰኝ አትም</button>
           </div>
         </div>
 
-        <!-- Shop Stock Table -->
-        <div class="bg-white rounded-2xl border shadow-sm overflow-hidden">
-          <div class="p-4 border-b font-bold">የሱቅ የሁሉም ዕቃዎች ስቶክ</div>
-          <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 border-b font-bold"><tr><th class="px-4 py-2.5">ኮድ</th><th class="px-4 py-2.5">ስም</th><th class="px-4 py-2.5 text-center">መለኪያ</th><th class="px-4 py-2.5 text-right">ዋጋ</th><th class="px-4 py-2.5 text-center">በሱቅ ያለ</th></tr></thead><tbody id="shop-stock-table" class="divide-y"></tbody></table></div>
-        </div>
-
-        <!-- Shop Sales Report -->
-        <div class="bg-white rounded-2xl border shadow-sm overflow-hidden">
-          <div class="p-4 border-b flex flex-wrap items-center justify-between gap-2">
+        <div class="bg-white rounded-2xl border overflow-hidden">
+          <div class="p-4 border-b flex flex-wrap gap-2 justify-between items-center">
             <span class="font-bold">የሱቅ የሽያጭ ሪፖርት</span>
             <div class="flex flex-wrap gap-2">
-              <select id="shop-period" onchange="renderShop()" class="px-3 py-1.5 border rounded-xl text-xs font-bold bg-white">
-                <option value="all">አጠቃላይ</option><option value="day">የዛሬ</option><option value="month">የወር</option><option value="quarter">የሩብ ዓመት</option><option value="year">የዓመት</option><option value="range">ከቀን እስከ ቀን</option>
-              </select>
-              <input id="shop-from" type="text" placeholder="ከ (ኢ.አ)" onchange="renderShop()" class="px-2.5 py-1.5 border rounded-xl text-xs w-24" />
-              <input id="shop-to" type="text" placeholder="እስከ (ኢ.አ)" onchange="renderShop()" class="px-2.5 py-1.5 border rounded-xl text-xs w-24" />
-              <button type="button" onclick="printReport('shop')" class="px-3 py-1.5 rounded-xl bg-mkGreen text-white text-xs font-bold">ሪፖርት ፕሪንት</button>
+              <select id="shop-period" onchange="renderShop()" class="px-2.5 py-1.5 border rounded-xl text-xs font-bold bg-white"><option value="all">አጠቃላይ</option><option value="day">የዛሬ</option><option value="month">የወር</option><option value="quarter">ሩብ ዓመት</option><option value="year">ዓመት</option><option value="range">ክልል</option></select>
+              <input id="shop-from" placeholder="ከ (ኢ.አ)" onchange="renderShop()" class="px-2 py-1.5 border rounded-xl text-xs w-24" />
+              <input id="shop-to" placeholder="እስከ (ኢ.አ)" onchange="renderShop()" class="px-2 py-1.5 border rounded-xl text-xs w-24" />
+              <button type="button" onclick="printFullReport('shop')" class="px-3 py-1.5 rounded-xl bg-mkGreen text-white text-xs font-bold">ሪፖርት ፕሪንት</button>
             </div>
           </div>
-          <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 border-b font-bold"><tr><th class="px-4 py-2.5">ቁጥር</th><th class="px-4 py-2.5">ቀን (ኢ.አ)</th><th class="px-4 py-2.5">ገዢ</th><th class="px-4 py-2.5 text-right">ጠቅላላ</th><th class="px-4 py-2.5 text-center">ደረሰኝ</th></tr></thead><tbody id="shop-sales-table" class="divide-y"></tbody></table></div>
+          <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 border-b font-bold"><tr><th class="p-3 text-left">ቁጥር</th><th class="p-3 text-left">ቀን</th><th class="p-3 text-left">ገዢ</th><th class="p-3 text-left">ዕቃዎች</th><th class="p-3 text-right">ጠቅላላ</th><th class="p-3">ደረሰኝ</th></tr></thead><tbody id="shop-sales-table" class="divide-y"></tbody></table></div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- ================= PRINT / VOUCHER MODAL ================= -->
-  <div id="voucher-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-2xl w-[98%] max-w-[1000px] overflow-hidden my-auto">
-      <div class="px-5 py-3 bg-slate-100 border-b flex items-center justify-between no-print">
-        <span class="font-bold text-sm" id="modal-voucher-bar-title">ሕጋዊ ሰነድ</span>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-lg bg-mkRoyal text-white text-sm font-bold flex items-center gap-1.5"><i data-lucide="printer" class="w-4 h-4"></i>አትም / Print</button>
-          <button type="button" onclick="closeVoucherModal()" class="p-1.5 rounded-lg hover:bg-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <!-- SHOP STOCK MODAL (Hidden until opened) -->
+  <div id="shop-stock-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b flex justify-between items-center bg-slate-50">
+        <h3 class="font-bold text-mkRoyal-dark">የሱቅ የሁሉም ዕቃዎች ስቶክ</h3>
+        <div class="flex gap-2">
+          <button type="button" onclick="printShopStock()" class="px-3 py-1.5 rounded-lg bg-mkRoyal text-white text-xs font-bold">ፕሪንት</button>
+          <button type="button" onclick="closeShopStockModal()" class="px-3 py-1.5 rounded-lg border text-xs font-bold">ዝጋ</button>
         </div>
       </div>
+      <div class="overflow-auto p-4"><table class="w-full text-sm border"><thead class="bg-slate-100"><tr><th class="p-2 border text-left">ኮድ</th><th class="p-2 border text-left">ስም</th><th class="p-2 border">መለኪያ</th><th class="p-2 border text-right">ዋጋ</th><th class="p-2 border">በሱቅ ያለ</th></tr></thead><tbody id="shop-stock-table"></tbody></table></div>
+    </div>
+  </div>
 
-      <div id="print-area" class="p-5 sm:p-8 bg-white border-4 border-double border-mkRoyal m-2 sm:m-4 rounded-xl">
-        <div class="flex flex-col sm:flex-row items-center gap-4 border-b-2 border-mkRoyal pb-3 mb-4 text-center sm:text-left">
-          <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0" id="voucher-logo-container"></div>
-          <div class="flex-1">
-            <p class="text-[11px] sm:text-xs font-bold text-mkMaroon">በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን::</p>
-            <p class="text-xs sm:text-sm font-extrabold text-mkRoyal-dark leading-snug mt-0.5">ማኅበረ ቅዱሳን ወልድያ ማዕከል ኢንቨስትመንትና ሃብት ልማት ቦርድ የፋይናንስ እንቅስቃሴ</p>
-            <h2 id="v-title" class="text-base sm:text-lg font-extrabold text-mkGold-dark mt-1 underline underline-offset-4"></h2>
+  <!-- PRINT / VOUCHER MODAL (One Voucher Per Sheet) -->
+  <div id="voucher-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-2 overflow-y-auto">
+    <div class="bg-white rounded-2xl w-[98%] max-w-[900px] overflow-hidden my-auto">
+      <div class="px-5 py-3 bg-slate-100 border-b flex justify-between no-print">
+        <span class="font-bold text-sm">ሕጋዊ ሰነድ (1 ደረሰኝ / 1 ወረቀት)</span>
+        <div class="flex gap-2">
+          <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-lg bg-mkRoyal text-white text-sm font-bold">አትም</button>
+          <button type="button" onclick="closeVoucherModal()" class="px-3 py-1.5 rounded-lg border text-sm font-bold">ዝጋ</button>
+        </div>
+      </div>
+      <div id="print-area" class="p-6 bg-white border-4 border-double border-mkRoyal m-3 rounded-xl">
+        <div class="flex flex-col sm:flex-row items-center gap-4 border-b-2 border-mkRoyal pb-3 mb-4">
+          <div class="w-20 h-20 shrink-0" id="voucher-logo-container"></div>
+          <div class="flex-1 text-center sm:text-left">
+            <p class="text-xs font-bold text-mkMaroon">በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን::</p>
+            <p class="text-sm font-extrabold text-mkRoyal-dark">ማኅበረ ቅዱሳን ወልድያ ማዕከል ኢንቨስትመንትና ሃብት ልማት ቦርድ</p>
+            <h2 id="v-title" class="text-base font-extrabold text-mkGold-dark underline mt-1"></h2>
           </div>
-          <div class="text-xs space-y-1 sm:text-right shrink-0 bg-slate-50 px-3 py-2 rounded-lg border">
+          <div class="text-xs bg-slate-50 px-3 py-2 rounded-lg border shrink-0">
             <p><strong>ቁጥር:</strong> <span id="v-no" class="font-mono font-bold text-mkMaroon"></span></p>
             <p><strong>ቀን (ኢ.አ):</strong> <span id="v-date"></span></p>
             <p><strong>ሁኔታ:</strong> <span id="v-status" class="font-bold"></span></p>
           </div>
         </div>
-        <div class="mb-4 text-sm flex flex-wrap gap-2"><span class="font-bold" id="v-party-label">ከ:</span><span id="v-party" class="font-extrabold border-b border-dotted border-slate-600 px-3 flex-1"></span></div>
-        <div class="overflow-x-auto mb-4">
-          <table class="w-full text-xs sm:text-sm border-collapse border border-slate-500">
-            <thead class="bg-mkRoyal text-white" id="v-thead"></thead>
-            <tbody id="v-items-body"></tbody>
-            <tfoot id="v-tfoot"></tfoot>
-          </table>
+        <div class="mb-3 text-sm"><strong id="v-party-label">ከ:</strong> <span id="v-party" class="font-bold"></span></div>
+        <div class="overflow-x-auto"><table class="w-full text-xs border-collapse border mb-4"><thead class="bg-mkRoyal text-white" id="v-thead"></thead><tbody id="v-items-body"></tbody><tfoot id="v-tfoot"></tfoot></table></div>
+        <div class="p-2.5 bg-slate-50 border text-xs mb-4"><strong>በፊደል:</strong> <span id="v-words" class="font-bold"></span></div>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div id="v-signatures" class="flex flex-wrap gap-6 text-xs text-center"></div>
+          <div class="w-28 h-28" id="voucher-stamp-container"></div>
         </div>
-        <div class="p-3 rounded-lg bg-slate-50 border text-xs sm:text-sm mb-5"><span class="font-bold">ጠቅላላ በፊደል:</span> <span id="v-words" class="font-extrabold text-mkRoyal-dark"></span></div>
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-          <div id="v-signatures" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-6 text-xs text-center flex-1"></div>
-          <div class="w-32 h-32 sm:w-36 sm:h-36 shrink-0 flex items-center justify-center" id="voucher-stamp-container"></div>
-        </div>
-        <div class="mt-6 pt-3 border-t text-center text-[11px] sm:text-xs font-bold text-slate-600">1ኛ ቅጅ ለከፋይ &nbsp;|&nbsp; 2ኛ ቅጅ ለሂሳብ ክፍል &nbsp;|&nbsp; 3ኛ ቅጅ ጥራዝ</div>
+        <div class="mt-5 pt-2 border-t text-center text-xs font-bold text-slate-600">1ኛ ቅጅ ለከፋይ | 2ኛ ቅጅ ለሂሳብ ክፍል | 3ኛ ቅጅ ጥራዝ</div>
       </div>
     </div>
   </div>
 
-  <!-- ================= SELF PASSWORD MODAL ================= -->
+  <!-- PASSWORD MODAL -->
   <div id="pass-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl p-5 w-full max-w-sm space-y-3">
-      <h3 class="font-bold text-base">የራሴን የይለፍ ቃል ቀይር</h3>
-      <input type="password" id="self-old-pass" placeholder="የአሁኑ የይለፍ ቃል" class="w-full px-3 py-2 border rounded-xl text-sm" />
-      <input type="password" id="self-new-pass" placeholder="አዲስ የይለፍ ቃል" class="w-full px-3 py-2 border rounded-xl text-sm" />
+      <h3 class="font-bold">የራሴን ፓስወርድ ቀይር</h3>
+      <input type="password" id="self-old-pass" placeholder="የአሁኑ ፓስወርድ" class="w-full px-3 py-2 border rounded-xl text-sm" />
+      <input type="password" id="self-new-pass" placeholder="አዲስ ፓስወርድ" class="w-full px-3 py-2 border rounded-xl text-sm" />
       <div class="flex justify-end gap-2">
         <button type="button" onclick="closeSelfPasswordModal()" class="px-3 py-1.5 rounded-lg border text-xs font-bold">ሰርዝ</button>
         <button type="button" onclick="saveSelfPassword()" class="px-4 py-1.5 rounded-lg bg-mkRoyal text-white text-xs font-bold">አስቀምጥ</button>
@@ -468,382 +425,324 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'mk_woldia_v5';
-    const LOGO_KEY = 'mk_woldia_logo_v5';
-    const STAMP_KEY = 'mk_woldia_stamp_v5';
-    const FALLBACK_LOGO = `<svg viewBox="0 0 200 200" class="w-full h-full"><circle cx="100" cy="100" r="95" fill="#fff" stroke="#1e3a5f" stroke-width="6"/><circle cx="100" cy="100" r="84" fill="#0f5132"/><circle cx="100" cy="100" r="68" fill="#b8860b"/><circle cx="100" cy="100" r="54" fill="#fff"/><path d="M92 52h16v38h34v16h-34v42H92v-42H58V90h34V52z" fill="#1e3a5f"/></svg>`;
-    const FALLBACK_STAMP = `<svg viewBox="0 0 220 220" class="w-full h-full official-stamp"><circle cx="110" cy="110" r="102" fill="none" stroke="#5b21b6" stroke-width="5" stroke-dasharray="4 2"/><circle cx="110" cy="110" r="90" fill="none" stroke="#5b21b6" stroke-width="2.5"/><text x="110" y="34" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="bold">ማኅበረ ቅዱሳን ወልድያ ማዕከል</text><text x="110" y="192" text-anchor="middle" fill="#5b21b6" font-size="10" font-weight="bold">MK WOLDIA CENTER</text></svg>`;
+    const STORAGE_KEY='mk_woldia_v7', LOGO_KEY='mk_woldia_logo_v7', STAMP_KEY='mk_woldia_stamp_v7';
+    const ETH_MONTHS=['መስከረም','ጥቅምት','ኅዳር','ታኅሣሥ','ጥር','የካቲት','መጋቢት','ሚያዝያ','ግንቦት','ሰኔ','ሐምሌ','ነሐሴ','ጳጉሜ'];
 
-    const ETH_MONTHS = ['መስከረም','ጥቅምት','ኅዳር','ታኅሣሥ','ጥር','የካቲት','መጋቢት','ሚያዝያ','ግንቦት','ሰኔ','ሐምሌ','ነሐሴ','ጳጉሜ'];
-    function toEth(date = new Date()) {
-      const y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
-      const jdn = Math.floor((1461*(y+4800+Math.floor((m-14)/12)))/4)+Math.floor((367*(m-2-12*Math.floor((m-14)/12)))/12)-Math.floor((3*Math.floor((y+4900+Math.floor((m-14)/12))/100))/4)+d-32075;
-      const r = (jdn - 1723956) % 1461, n = (r % 365) + 365 * Math.floor(r / 1461);
-      const ey = 4*Math.floor((jdn-1723956)/1461)+Math.floor(r/365)-Math.floor(r/1460), em = Math.floor(n/30)+1, ed = (n%30)+1;
-      return { ey, em, ed, str: `${ed}/${em}/${ey}`, label: `${ETH_MONTHS[em-1]||''} ${ed}, ${ey} ዓ.ም` };
+    // Accurate Ethiopian Calendar conversion
+    function toEth(date=new Date()){
+      const y=date.getFullYear(), m=date.getMonth()+1, d=date.getDate();
+      const jdn=Math.floor((1461*(y+4800+Math.floor((m-14)/12)))/4)+Math.floor((367*(m-2-12*Math.floor((m-14)/12)))/12)-Math.floor((3*Math.floor((y+4900+Math.floor((m-14)/12))/100))/4)+d-32075;
+      const r=(jdn-1723856)%1461, n=(r%365)+365*Math.floor(r/1461);
+      const ey=4*Math.floor((jdn-1723856)/1461)+Math.floor(r/365)-Math.floor(r/1460);
+      const em=Math.floor(n/30)+1, ed=(n%30)+1;
+      return {ey,em,ed,str:`${ed}/${em}/${ey}`,label:`${ETH_MONTHS[em-1]||''} ${ed}, ${ey} ዓ.ም`};
     }
 
-    const DEFAULT_STATE = {
-      passwords: { admin: 'admin123', store: 'store123', shop: 'shop123' },
-      cloud: { url: '', key: '' },
-      updatedAt: 0,
-      lastSaleMsg: 'ገና አልተመዘገበም',
-      entities: {
-        'ወረዳ ማዕከላት': ['ወልድያ ወረዳ ማዕከል','መርሳ ወረዳ ማዕከል','ላሊበላ ወረዳ ማዕከል','ፍላቂት ወረዳ ማዕከል','እስታይሽ ወረዳ ማዕከል','ቆቦ ወረዳ ማዕከል','ኮን ወረዳ ማዕከል','አሁን ተገኝ ወረዳ ማዕከል','አይና ወረዳ ማዕከል','ዳውንት ወረዳ ማዕከል'],
-        'ግንኙነት ጣቢያ': ['ሮቢት','ጋሸና'],
-        'ግቢ ጉባኤያት': ['ወልድያ ዩንቨርስቲ ግቢ ጉባኤ','መርሳ ግቢ ጉባኤ','መምህራን ኮሌጅ ግቢ ጉባኤ','ኖርዝ ኢስት ግቢ ጉባኤ'],
-        'ሰንበት ትምህርት ቤት': ['መሠረተ ሕይወት ሰንበት ትምህርት ቤት','ፈለገ ምሕረት ሰንበት ትምህርት ቤት','ፈለገ ሰላም ሰንበት ትምህርት ቤት','መዝገበ ምሕረት ሰንበት ትምህርት ቤት','ፈለገ ሲና ሰንበት ትምህርት ቤት'],
+    const DEFAULT_STATE={
+      passwords:{admin:'admin123',store:'store123',shop:'shop123'},
+      cloud:{url:'',key:''}, updatedAt:0, lastSaleMsg:'ገና አልተመዘገበም',
+      entities:{
+        'ወረዳ ማዕከላት':['ወልድያ ወረዳ ማዕከል','መርሳ ወረዳ ማዕከል','ላሊበላ ወረዳ ማዕከል','ፍላቂት ወረዳ ማዕከል','እስታይሽ ወረዳ ማዕከል','ቆቦ ወረዳ ማዕከል','ኮን ወረዳ ማዕከል','አሁን ተገኝ ወረዳ ማዕከል','አይና ወረዳ ማዕከል','ዳውንት ወረዳ ማዕከል'],
+        'ግንኙነት ጣቢያ':['ሮቢት','ጋሸና'],
+        'ግቢ ጉባኤያት':['ወልድያ ዩንቨርስቲ ግቢ ጉባኤ','መርሳ ግቢ ጉባኤ','መምህራን ኮሌጅ ግቢ ጉባኤ','ኖርዝ ኢስት ግቢ ጉባኤ'],
+        'ሰንበት ትምህርት ቤት':['መሠረተ ሕይወት ሰንበት ትምህርት ቤት','ፈለገ ምሕረት ሰንበት ትምህርት ቤት','ፈለገ ሰላም ሰንበት ትምህርት ቤት','መዝገበ ምሕረት ሰንበት ትምህርት ቤት','ፈለገ ሲና ሰንበት ትምህርት ቤት'],
       },
-      items: [
-        { code: 'MK-BK-001', name: 'መጽሐፍ ቅዱስ', category: 'መፅሐፍ', unit: 'ቅጅ', price: 950, storeQty: 30, shopQty: 10 },
-        { code: 'MK-BK-002', name: 'መዝሙረ ዳዊት', category: 'መፅሐፍ', unit: 'ቅጅ', price: 350, storeQty: 45, shopQty: 15 },
-        { code: 'MK-CL-001', name: 'ነጠላ', category: 'አልባሳት', unit: 'ፍሬ', price: 650, storeQty: 40, shopQty: 12 },
+      items:[
+        {code:'MK-BK-001',name:'መጽሐፍ ቅዱስ',category:'መፅሐፍ',unit:'ቅጅ',cost:750,price:950,storeQty:30,shopQty:10},
+        {code:'MK-BK-002',name:'መዝሙረ ዳዊት',category:'መፅሐፍ',unit:'ቅጅ',cost:260,price:350,storeQty:45,shopQty:15},
+        {code:'MK-CL-001',name:'ነጠላ',category:'አልባሳት',unit:'ፍሬ',cost:480,price:650,storeQty:40,shopQty:12},
       ],
-      receivings: [], transfers: [], credits: [], cashSales: [],
-      counters: { csi: 1001, cr: 2001, rcv: 3001, tr: 4001 },
+      receivings:[], transfers:[], credits:[], cashSales:[], counters:{csi:1001,cr:2001,rcv:3001,tr:4001},
     };
+    let state=loadState(), loggedInRole=null, selectedLoginRole='admin', selfPassRole=null;
+    const carts={receive:[],transfer:[],credit:[],sale:[]};
 
-    let state = loadState();
-    let loggedInRole = null;
-    let selectedLoginRole = 'admin';
-    let selfPassRole = null;
-    const carts = { receive: [], transfer: [], credit: [], sale: [] };
-
-    function safeGet(k){ try{ return localStorage.getItem(k); }catch{ return null; } }
-    function safeSet(k,v){ try{ localStorage.setItem(k,v); }catch{} }
-    function loadState(){ try{ const r = safeGet(STORAGE_KEY); return r ? { ...DEFAULT_STATE, ...JSON.parse(r) } : JSON.parse(JSON.stringify(DEFAULT_STATE)); }catch{ return JSON.parse(JSON.stringify(DEFAULT_STATE)); } }
-    function saveState(sync=true){ state.updatedAt = Date.now(); safeSet(STORAGE_KEY, JSON.stringify(state)); if(sync) pushToCloud(); }
-
-    function showToast(msg, type='success'){
-      const c = document.getElementById('toast-container');
-      const bg = type==='error'?'bg-mkMaroon':type==='warn'?'bg-mkGold-dark':'bg-mkGreen';
-      const el = document.createElement('div');
-      el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold pointer-events-auto`;
-      el.textContent = msg; c.appendChild(el); setTimeout(()=>el.remove(), 3200);
-    }
-
-    function words(num){
-      const n = Math.floor(Number(num)||0); if(!n) return 'ዜሮ ብር ብቻ';
-      const o=['','አንድ','ሁለት','ሶስት','አራት','አምስት','ስድስት','ሰባት','ስምንት','ዘጠኝ'], t=['','አስር','ሃያ','ሰላሳ','አርባ','ሃምሳ','ስልሳ','ሰባ','ሰማንያ','ዘጠና'];
-      const b100=v=>v<10?o[v]:(Math.floor(v/10)===1&&v%10?'አስራ '+o[v%10]:t[Math.floor(v/10)]+(v%10?' '+o[v%10]:''));
-      const b1000=v=>v<100?b100(v):(Math.floor(v/100)===1?'አንድ መቶ':o[Math.floor(v/100)]+' መቶ')+(v%100?' '+b100(v%100):'');
-      let r=''; const m=Math.floor(n/1e6), th=Math.floor((n%1e6)/1e3), rem=n%1e3;
-      if(m) r+=b1000(m)+' ሚሊዮን '; if(th) r+=(th===1?'አንድ ሺህ ':b1000(th)+' ሺህ '); if(rem) r+=b1000(rem);
-      return r.trim()+' ብር ብቻ';
-    }
-
-    // Cloud Sync
-    function hasCloud(){ return !!(state.cloud?.url && state.cloud?.key); }
-    function saveCloudSettings(){ state.cloud={ url:document.getElementById('sb-url').value.trim().replace(/\/+$/,''), key:document.getElementById('sb-key').value.trim() }; saveState(false); pullFromCloud(true); }
-    async function pushToCloud(){
-      if(!hasCloud()) return;
-      try{
-        const r = await fetch(`${state.cloud.url}/rest/v1/app_state?id=eq.woldia`,{ method:'PATCH', headers:{ apikey:state.cloud.key, Authorization:`Bearer ${state.cloud.key}`, 'Content-Type':'application/json' }, body:JSON.stringify({ payload:{ ...state, cloud:undefined } }) });
-        document.getElementById('sync-pill').textContent = r.ok ? 'Cloud ✓' : 'Local';
-      }catch{ document.getElementById('sync-pill').textContent = 'Offline'; }
-    }
-    async function pullFromCloud(notify=false){
-      if(!hasCloud()) return;
-      try{
-        const r = await fetch(`${state.cloud.url}/rest/v1/app_state?id=eq.woldia&select=payload`,{ headers:{ apikey:state.cloud.key, Authorization:`Bearer ${state.cloud.key}` } });
-        const rows = await r.json(); const rem = rows?.[0]?.payload;
-        if(rem && (rem.updatedAt||0) > (state.updatedAt||0)){
-          const cfg = state.cloud; state = { ...DEFAULT_STATE, ...rem, cloud:cfg }; safeSet(STORAGE_KEY, JSON.stringify(state));
-          if(loggedInRole) refreshAll(); if(notify) showToast('አዲስ መረጃ ከደመና ደርሷል!');
-        }
-        document.getElementById('sync-pill').textContent = 'Cloud ✓';
-      }catch{ document.getElementById('sync-pill').textContent = 'Offline'; }
-    }
-
-    // Assets
-    function renderAssets(){
-      const l = safeGet(LOGO_KEY) ? `<img src="${safeGet(LOGO_KEY)}" class="w-full h-full object-contain rounded-full"/>` : FALLBACK_LOGO;
-      const s = safeGet(STAMP_KEY) ? `<img src="${safeGet(STAMP_KEY)}" class="w-full h-full object-contain official-stamp"/>` : FALLBACK_STAMP;
-      ['login-logo-container','header-logo-container','voucher-logo-container','set-preview-logo'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=l;});
-      ['voucher-stamp-container','set-preview-stamp'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=s;});
-    }
-    function handleAssetUpload(e, kind){
-      const f = e.target.files?.[0]; if(!f) return;
-      const r = new FileReader(); r.onload = ev => { safeSet(kind==='logo'?LOGO_KEY:STAMP_KEY, ev.target.result); renderAssets(); showToast('ተቀምጧል!'); }; r.readAsDataURL(f);
-    }
-
-    // Role Links & Auth
-    function initUrlRole(){
-      const role = new URLSearchParams(location.search).get('role');
-      if(role==='store'||role==='shop'){
-        selectLoginRole(role);
-        document.getElementById('login-role-selector').classList.add('hidden');
-        const b = document.getElementById('dedicated-link-banner');
-        b.classList.remove('hidden');
-        b.textContent = role==='store' ? 'የስቶር ልዩ መግቢያ' : 'የሱቅ ልዩ መግቢያ';
-      }
-    }
-    function copyDedicatedLink(role){
-      const url = `${location.href.split('?')[0]}?role=${role}`;
-      navigator.clipboard?.writeText(url).catch(()=>{});
-      showToast(`${role==='store'?'የስቶር':'የሱቅ'} ሊንክ ተቀድቷል!`);
-    }
-    function selectLoginRole(role){
-      selectedLoginRole = role;
-      document.getElementById('login-role-select').value = role;
-      document.getElementById('selected-role-label').textContent = role==='admin'?'ሥራ አስኪያጅ':role==='store'?'ስቶር':'ሱቅ';
-      document.getElementById('login-error').classList.add('hidden');
-    }
-    function handleLogin(e){
-      e.preventDefault();
-      const inp = document.getElementById('login-password').value.trim();
-      if(inp !== String(state.passwords[selectedLoginRole]||'')){ document.getElementById('login-error').classList.remove('hidden'); return; }
-      loggedInRole = selectedLoginRole;
-      document.getElementById('login-password').value = '';
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('app-shell').classList.remove('hidden');
-      const hdr = document.getElementById('main-header');
-      hdr.className = `${loggedInRole==='shop'?'bg-mkGreen':loggedInRole==='store'?'bg-amber-800':'bg-mkRoyal'} text-white shadow-md sticky top-0 z-30 border-b-4 border-mkGold no-print`;
-      document.getElementById('active-role-badge').textContent = loggedInRole==='admin'?'ሥራ አስኪያጅ':loggedInRole==='store'?'ስቶር':'ሱቅ';
-      document.getElementById('view-admin').classList.toggle('hidden', loggedInRole!=='admin');
-      document.getElementById('view-store').classList.toggle('hidden', loggedInRole!=='store');
-      document.getElementById('view-shop').classList.toggle('hidden', loggedInRole!=='shop');
-      refreshAll();
-    }
-    function logout(){ loggedInRole=null; document.getElementById('app-shell').classList.add('hidden'); document.getElementById('login-screen').classList.remove('hidden'); }
-
-    // Passwords
-    function handleAdminPasswordSet(e){
-      e.preventDefault();
-      state.passwords.admin = document.getElementById('set-pass-admin').value.trim();
-      state.passwords.store = document.getElementById('set-pass-store').value.trim();
-      state.passwords.shop = document.getElementById('set-pass-shop').value.trim();
-      saveState(); showToast('የይለፍ ቃላት ተቀምጠዋል!');
-    }
-    function openSelfPasswordModal(role){ selfPassRole=role; document.getElementById('self-old-pass').value=''; document.getElementById('self-new-pass').value=''; document.getElementById('pass-modal').classList.remove('hidden'); }
-    function closeSelfPasswordModal(){ document.getElementById('pass-modal').classList.add('hidden'); }
-    function saveSelfPassword(){
-      const oldP = document.getElementById('self-old-pass').value.trim(), newP = document.getElementById('self-new-pass').value.trim();
-      if(oldP !== state.passwords[selfPassRole]) return showToast('የአሁኑ ፓስወርድ ስህተት ነው!', 'error');
-      if(!newP) return showToast('አዲስ ፓስወርድ ያስገቡ!', 'error');
-      state.passwords[selfPassRole] = newP; saveState(); closeSelfPasswordModal(); showToast('ፓስወርድዎ ተቀይሯል!');
-    }
-
-    // Credit entities
-    function populateCreditEntities(){
-      const cat = document.getElementById('cr-category').value;
-      const list = state.entities[cat] || [];
-      document.getElementById('cr-entity').innerHTML = list.map(n=>`<option value="${n}">${n}</option>`).join('');
-    }
-    function addCreditEntity(){
-      const cat = document.getElementById('cr-category').value;
-      const name = document.getElementById('cr-new-entity').value.trim();
-      if(!name) return;
-      state.entities[cat] = state.entities[cat] || [];
-      if(!state.entities[cat].includes(name)) state.entities[cat].push(name);
-      document.getElementById('cr-new-entity').value = '';
-      saveState(); populateCreditEntities(); document.getElementById('cr-entity').value = name; showToast('አዲስ ስም ተጨምሯል!');
-    }
-
-    // Carts
-    function populateDropdowns(){
-      const sOpts = state.items.map(i=>`<option value="${i.code}">${i.code} - ${i.name} (ስቶር: ${i.storeQty})</option>`).join('');
-      const shOpts = state.items.filter(i=>i.shopQty>0).map(i=>`<option value="${i.code}">${i.code} - ${i.name} (ሱቅ: ${i.shopQty})</option>`).join('');
-      document.querySelectorAll('.item-dropdown').forEach(s=>s.innerHTML=sOpts);
-      document.querySelectorAll('.shop-item-dropdown').forEach(s=>s.innerHTML=shOpts||`<option value="">በሱቅ የወረደ ዕቃ የለም</option>`);
-      ['rcv','cr','sale'].forEach(p=>{
-        const sel=document.getElementById(`${p}-item`), pr=document.getElementById(`${p}-price`);
-        if(sel&&pr){ sel.onchange=()=>{const it=state.items.find(x=>x.code===sel.value);if(it)pr.value=it.price;}; const it=state.items.find(x=>x.code===sel.value);if(it)pr.value=it.price; }
+    // Signature pads
+    const sigDirty={};
+    function initSigPads(){
+      document.querySelectorAll('canvas.sig-pad').forEach(cv=>{
+        const ctx=cv.getContext('2d');
+        const resize=()=>{const r=cv.getBoundingClientRect(); if(r.width>0&&cv.width!==r.width){cv.width=r.width;cv.height=r.height;ctx.lineWidth=2;ctx.lineCap='round';ctx.strokeStyle='#1e3a5f';}};
+        resize(); window.addEventListener('resize',resize);
+        let drawing=false;
+        const pos=e=>{const r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return{x:p.clientX-r.left,y:p.clientY-r.top};};
+        const start=e=>{drawing=true;sigDirty[cv.id]=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);e.preventDefault();};
+        const move=e=>{if(!drawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();e.preventDefault();};
+        const end=()=>{drawing=false;};
+        cv.onmousedown=start;cv.onmousemove=move;window.addEventListener('mouseup',end);
+        cv.ontouchstart=start;cv.ontouchmove=move;cv.ontouchend=end;
       });
     }
+    function clearSig(id){const cv=document.getElementById(id);if(!cv)return;cv.getContext('2d').clearRect(0,0,cv.width,cv.height);sigDirty[id]=false;}
+    function getSig(id){const cv=document.getElementById(id);return (cv&&sigDirty[id])?cv.toDataURL('image/png'):'';}
+
+    function safeGet(k){try{return localStorage.getItem(k)}catch{return null}}
+    function safeSet(k,v){try{localStorage.setItem(k,v)}catch{}}
+    function loadState(){try{const r=safeGet(STORAGE_KEY);return r?{...DEFAULT_STATE,...JSON.parse(r)}:JSON.parse(JSON.stringify(DEFAULT_STATE))}catch{return JSON.parse(JSON.stringify(DEFAULT_STATE))}}
+    function saveState(sync=true){state.updatedAt=Date.now();safeSet(STORAGE_KEY,JSON.stringify(state));if(sync)pushToCloud();}
+    function showToast(msg,type='success'){const c=document.getElementById('toast-container'),bg=type==='error'?'bg-mkMaroon':type==='warn'?'bg-mkGold-dark':'bg-mkGreen',el=document.createElement('div');el.className=`${bg} text-white px-4 py-3 rounded-xl shadow-lg text-xs font-bold pointer-events-auto`;el.textContent=msg;c.appendChild(el);setTimeout(()=>el.remove(),3000);}
+    function words(num){const n=Math.floor(Number(num)||0);if(!n)return'ዜሮ ብር ብቻ';const o=['','አንድ','ሁለት','ሶስት','አራት','አምስት','ስድስት','ሰባት','ስምንት','ዘጠኝ'],t=['','አስር','ሃያ','ሰላሳ','አርባ','ሃምሳ','ስልሳ','ሰባ','ሰማንያ','ዘጠና'];const b100=v=>v<10?o[v]:(Math.floor(v/10)===1&&v%10?'አስራ '+o[v%10]:t[Math.floor(v/10)]+(v%10?' '+o[v%10]:''));const b1000=v=>v<100?b100(v):(Math.floor(v/100)===1?'አንድ መቶ':o[Math.floor(v/100)]+' መቶ')+(v%100?' '+b100(v%100):'');let r='';const m=Math.floor(n/1e6),th=Math.floor((n%1e6)/1e3),rem=n%1e3;if(m)r+=b1000(m)+' ሚሊዮን ';if(th)r+=(th===1?'አንድ ሺህ ':b1000(th)+' ሺህ ');if(rem)r+=b1000(rem);return r.trim()+' ብር ብቻ';}
+
+    // Cloud Sync
+    function hasCloud(){return!!(state.cloud?.url&&state.cloud?.key)}
+    function saveCloudSettings(){state.cloud={url:document.getElementById('sb-url').value.trim().replace(/\/+$/,''),key:document.getElementById('sb-key').value.trim()};saveState(false);pullFromCloud(true);}
+    async function pushToCloud(){if(!hasCloud())return;try{const r=await fetch(`${state.cloud.url}/rest/v1/app_state?id=eq.woldia`,{method:'PATCH',headers:{apikey:state.cloud.key,Authorization:`Bearer ${state.cloud.key}`,'Content-Type':'application/json'},body:JSON.stringify({payload:{...state,cloud:undefined}})});document.getElementById('sync-pill').textContent=r.ok?'Cloud ✓':'Local';}catch{document.getElementById('sync-pill').textContent='Offline';}}
+    async function pullFromCloud(notify=false){if(!hasCloud())return;try{const r=await fetch(`${state.cloud.url}/rest/v1/app_state?id=eq.woldia&select=payload`,{headers:{apikey:state.cloud.key,Authorization:`Bearer ${state.cloud.key}`}});const rows=await r.json(),rem=rows?.[0]?.payload;if(rem&&(rem.updatedAt||0)>(state.updatedAt||0)){const cfg=state.cloud;state={...DEFAULT_STATE,...rem,cloud:cfg};safeSet(STORAGE_KEY,JSON.stringify(state));if(loggedInRole)refreshAll();if(notify)showToast('ተዘምኗል!');}document.getElementById('sync-pill').textContent='Cloud ✓';}catch{document.getElementById('sync-pill').textContent='Offline';}}
+
+    function renderAssets(){const l=safeGet(LOGO_KEY)?`<img src="${safeGet(LOGO_KEY)}" class="w-full h-full object-contain rounded-full"/>`:`<div class="w-full h-full rounded-full bg-mkRoyal-soft border flex items-center justify-center text-xs font-bold">LOGO</div>`;const s=safeGet(STAMP_KEY)?`<img src="${safeGet(STAMP_KEY)}" class="w-full h-full object-contain official-stamp"/>`:`<div class="w-full h-full rounded-full border-2 border-dashed border-purple-700 flex items-center justify-center text-xs font-bold text-purple-800">ማህተም</div>`;['login-logo-container','header-logo-container','voucher-logo-container','set-preview-logo'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=l;});['voucher-stamp-container','set-preview-stamp'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=s;});}
+    function handleAssetUpload(e,k){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=ev=>{safeSet(k==='logo'?LOGO_KEY:STAMP_KEY,ev.target.result);renderAssets();showToast('ተቀምጧል!');};r.readAsDataURL(f);}
+    function initUrlRole(){const role=new URLSearchParams(location.search).get('role');if(role==='store'||role==='shop'){selectLoginRole(role);document.getElementById('login-role-selector').classList.add('hidden');const b=document.getElementById('dedicated-link-banner');b.classList.remove('hidden');b.textContent=role==='store'?'የስቶር ልዩ መግቢያ':'የሱቅ ልዩ መግቢያ';}}
+    function copyDedicatedLink(role){const url=`${location.href.split('?')[0]}?role=${role}`;navigator.clipboard?.writeText(url).catch(()=>{});showToast('ሊንክ ተቀድቷል!');}
+    function selectLoginRole(role){selectedLoginRole=role;document.getElementById('login-role-select').value=role;document.getElementById('selected-role-label').textContent=role==='admin'?'ሥራ አስኪያጅ':role==='store'?'ስቶር':'ሱቅ';document.getElementById('login-error').classList.add('hidden');}
+    function handleLogin(e){e.preventDefault();if(document.getElementById('login-password').value.trim()!==String(state.passwords[selectedLoginRole]||'')){document.getElementById('login-error').classList.remove('hidden');return;}loggedInRole=selectedLoginRole;document.getElementById('login-password').value='';document.getElementById('login-screen').classList.add('hidden');document.getElementById('app-shell').classList.remove('hidden');document.getElementById('main-header').className=`${loggedInRole==='shop'?'bg-mkGreen':loggedInRole==='store'?'bg-amber-800':'bg-mkRoyal'} text-white shadow-md sticky top-0 z-30 border-b-4 border-mkGold no-print`;document.getElementById('active-role-badge').textContent=loggedInRole==='admin'?'ሥራ አስኪያጅ':loggedInRole==='store'?'ስቶር':'ሱቅ';document.getElementById('view-admin').classList.toggle('hidden',loggedInRole!=='admin');document.getElementById('view-store').classList.toggle('hidden',loggedInRole!=='store');document.getElementById('view-shop').classList.toggle('hidden',loggedInRole!=='shop');refreshAll();setTimeout(initSigPads,150);}
+    function logout(){loggedInRole=null;document.getElementById('app-shell').classList.add('hidden');document.getElementById('login-screen').classList.remove('hidden');}
+    function handleAdminPasswordSet(e){e.preventDefault();state.passwords.admin=document.getElementById('set-pass-admin').value.trim();state.passwords.store=document.getElementById('set-pass-store').value.trim();state.passwords.shop=document.getElementById('set-pass-shop').value.trim();saveState();showToast('ተቀምጧል!');}
+    function openSelfPasswordModal(r){selfPassRole=r;document.getElementById('pass-modal').classList.remove('hidden');}
+    function closeSelfPasswordModal(){document.getElementById('pass-modal').classList.add('hidden');}
+    function saveSelfPassword(){const o=document.getElementById('self-old-pass').value.trim(),n=document.getElementById('self-new-pass').value.trim();if(o!==state.passwords[selfPassRole])return showToast('ስህተት!','error');if(!n)return;state.passwords[selfPassRole]=n;saveState();closeSelfPasswordModal();showToast('ተቀይሯል!');}
+    function openShopStockModal(){renderShop();document.getElementById('shop-stock-modal').classList.remove('hidden');}
+    function closeShopStockModal(){document.getElementById('shop-stock-modal').classList.add('hidden');}
+    function populateCreditEntities(){const cat=document.getElementById('cr-category').value;document.getElementById('cr-entity').innerHTML=(state.entities[cat]||[]).map(n=>`<option value="${n}">${n}</option>`).join('');}
+    function addCreditEntity(){const cat=document.getElementById('cr-category').value,n=document.getElementById('cr-new-entity').value.trim();if(!n)return;state.entities[cat]=state.entities[cat]||[];if(!state.entities[cat].includes(n))state.entities[cat].push(n);document.getElementById('cr-new-entity').value='';saveState();populateCreditEntities();document.getElementById('cr-entity').value=n;}
+
+    function populateDropdowns(){
+      const sOpts=state.items.map(i=>`<option value="${i.code}">${i.code} - ${i.name} (ስቶር:${i.storeQty})</option>`).join('');
+      const shOpts=state.items.filter(i=>i.shopQty>0).map(i=>`<option value="${i.code}">${i.code} - ${i.name} (ሱቅ:${i.shopQty})</option>`).join('');
+      document.querySelectorAll('.item-dropdown').forEach(s=>s.innerHTML=sOpts);
+      document.querySelectorAll('.shop-item-dropdown').forEach(s=>s.innerHTML=shOpts||`<option value="">የለም</option>`);
+      const bind=(selId,prId,costId)=>{const sel=document.getElementById(selId);if(!sel)return;const apply=()=>{const it=state.items.find(x=>x.code===sel.value);if(it){if(prId&&document.getElementById(prId))document.getElementById(prId).value=it.price;if(costId&&document.getElementById(costId))document.getElementById(costId).value=it.cost??it.price;}};sel.onchange=apply;apply();};
+      bind('rcv-item',null,'rcv-price'); bind('tr-item','tr-price','tr-cost'); bind('cr-item','cr-price',null); bind('sale-item','sale-price',null);
+    }
+
     function addCartItem(key){
-      const p = {receive:'rcv',transfer:'tr',credit:'cr',sale:'sale'}[key];
-      const item = state.items.find(x=>x.code===document.getElementById(`${p}-item`).value);
-      const qty = parseInt(document.getElementById(`${p}-qty`).value,10)||0;
-      const note = (document.getElementById(`${p}-note`).value||'').trim();
-      const price = key==='transfer'?item?.price:(parseFloat(document.getElementById(`${p}-price`).value)||0);
-      if(!item||qty<=0) return showToast('ዕቃና ብዛት ያስገቡ!', 'error');
-      if(key==='sale' && item.shopQty < qty) return showToast(`በሱቅ ያለው ${item.shopQty} ብቻ ነው!`, 'error');
-      carts[key].push({code:item.code,name:item.name,unit:item.unit,qty,price,total:qty*price,note});
+      const p={receive:'rcv',transfer:'tr',credit:'cr',sale:'sale'}[key];
+      const item=state.items.find(x=>x.code===document.getElementById(`${p}-item`).value);
+      const qty=parseInt(document.getElementById(`${p}-qty`).value,10)||0;
+      const note=(document.getElementById(`${p}-note`).value||'').trim();
+      if(!item||qty<=0)return showToast('ብዛት ያስገቡ!','error');
+      if(key==='transfer'){
+        const cost=parseFloat(document.getElementById('tr-cost').value)||0;
+        const price=parseFloat(document.getElementById('tr-price').value)||0;
+        carts.transfer.push({code:item.code,name:item.name,unit:item.unit,qty,cost,totalCost:qty*cost,price,total:qty*price,note});
+      } else {
+        const price=parseFloat(document.getElementById(`${p}-price`).value)||0;
+        if(key==='sale'&&item.shopQty<qty)return showToast('በሱቅ በቂ የለም!','error');
+        carts[key].push({code:item.code,name:item.name,unit:item.unit,qty,price,total:qty*price,note});
+      }
       document.getElementById(`${p}-qty`).value=1; document.getElementById(`${p}-note`).value=''; renderCart(key);
     }
-    function removeCartItem(key,i){ carts[key].splice(i,1); renderCart(key); }
+    function removeCartItem(key,i){carts[key].splice(i,1);renderCart(key);}
     function renderCart(key){
-      const body=document.getElementById(`cart-${key}-body`), list=carts[key]; if(!body) return;
-      if(key==='transfer'){ body.innerHTML=list.map((it,i)=>`<tr><td class="p-2 border text-center">${i+1}</td><td class="p-2 border font-mono">${it.code}</td><td class="p-2 border">${it.name}</td><td class="p-2 border text-center font-bold">${it.qty}</td><td class="p-2 border text-center">${it.unit}</td><td class="p-2 border">${it.note||'-'}</td><td class="p-2 border text-center"><button type="button" onclick="removeCartItem('transfer',${i})" class="text-mkMaroon font-bold">✕</button></td></tr>`).join(''); return; }
-      body.innerHTML=list.map((it,i)=>`<tr><td class="p-2 border text-center">${i+1}</td><td class="p-2 border font-mono">${it.code}</td><td class="p-2 border">${it.name}</td><td class="p-2 border text-center font-bold">${it.qty}</td><td class="p-2 border text-center">${it.unit}</td><td class="p-2 border text-right">${it.price.toLocaleString()}</td><td class="p-2 border text-right font-bold">${it.total.toLocaleString()}</td><td class="p-2 border">${it.note||'-'}</td><td class="p-2 border text-center"><button type="button" onclick="removeCartItem('${key}',${i})" class="text-mkMaroon font-bold">✕</button></td></tr>`).join('');
-      const sum = list.reduce((s,x)=>s+x.total,0);
+      const body=document.getElementById(`cart-${key}-body`),list=carts[key];if(!body)return;
+      if(key==='transfer'){
+        body.innerHTML=list.map((it,i)=>`<tr><td class="p-2 border">${i+1}</td><td class="p-2 border">${it.code}</td><td class="p-2 border">${it.name}</td><td class="p-2 border">${it.qty}</td><td class="p-2 border">${it.cost}</td><td class="p-2 border font-bold">${it.totalCost}</td><td class="p-2 border">${it.price}</td><td class="p-2 border font-bold">${it.total}</td><td class="p-2 border"><button type="button" onclick="removeCartItem('transfer',${i})">✕</button></td></tr>`).join('');
+        document.getElementById('cart-transfer-cost-total').textContent=list.reduce((s,x)=>s+x.totalCost,0).toLocaleString();
+        document.getElementById('cart-transfer-sell-total').textContent=list.reduce((s,x)=>s+x.total,0).toLocaleString();
+        return;
+      }
+      body.innerHTML=list.map((it,i)=>`<tr><td class="p-2 border">${i+1}</td><td class="p-2 border">${it.code}</td><td class="p-2 border">${it.name}</td><td class="p-2 border">${it.qty}</td><td class="p-2 border">${it.unit}</td><td class="p-2 border">${it.price}</td><td class="p-2 border font-bold">${it.total}</td><td class="p-2 border">${it.note||'-'}</td><td class="p-2 border"><button type="button" onclick="removeCartItem('${key}',${i})">✕</button></td></tr>`).join('');
+      const sum=list.reduce((s,x)=>s+x.total,0);
       document.getElementById(`cart-${key}-total`).textContent=sum.toLocaleString();
       document.getElementById(`cart-${key}-words`).textContent=words(sum);
     }
 
-    // Submissions
     function submitReceiving(){
-      if(!carts.receive.length) return showToast('ዕቃ ይጨምሩ!', 'error');
-      const total = carts.receive.reduce((s,x)=>s+x.total,0);
-      state.receivings.unshift({id:`GRV-${state.counters.rcv++}`,date:document.getElementById('rcv-date').value.trim()||toEth().str,supplier:document.getElementById('rcv-supplier').value.trim()||'አቅራቢ',status:'pending',items:[...carts.receive],total,words:words(total)});
-      carts.receive=[]; saveState(); renderCart('receive'); refreshAll(); showToast('ለሥራ አስኪያጅ ተልኳል!');
+      if(!carts.receive.length)return showToast('ዕቃ ይጨምሩ!','error');
+      const total=carts.receive.reduce((s,x)=>s+x.total,0);
+      state.receivings.unshift({
+        id:`GRV-${state.counters.rcv++}`, date:document.getElementById('rcv-date').value.trim()||toEth().str,
+        source:document.getElementById('rcv-source').value, supplier:document.getElementById('rcv-supplier').value.trim()||'አቅራቢ',
+        receiverName:document.getElementById('rcv-receiver-name').value.trim()||'', receiverSig:getSig('sig-rcv'),
+        status:'pending', items:[...carts.receive], total, words:words(total)
+      });
+      carts.receive=[]; clearSig('sig-rcv'); saveState(); renderCart('receive'); refreshAll(); showToast('ለሥራ አስኪያጅ ተልኳል!');
     }
     function submitTransfer(){
-      if(!carts.transfer.length) return showToast('ዕቃ ይጨምሩ!', 'error');
-      state.transfers.unshift({id:`TR-${state.counters.tr++}`,date:document.getElementById('tr-date').value.trim()||toEth().str,note:document.getElementById('tr-header-note').value.trim()||'ወደ ሱቅ ማውረድ',status:'pending',items:[...carts.transfer]});
-      carts.transfer=[]; saveState(); renderCart('transfer'); refreshAll(); showToast('ለሥራ አስኪያጅ ተልኳል!');
+      if(!carts.transfer.length)return showToast('ዕቃ ይጨምሩ!','error');
+      const totalCost=carts.transfer.reduce((s,x)=>s+x.totalCost,0), total=carts.transfer.reduce((s,x)=>s+x.total,0);
+      state.transfers.unshift({
+        id:`TR-${state.counters.tr++}`, date:document.getElementById('tr-date').value.trim()||toEth().str,
+        note:document.getElementById('tr-header-note').value.trim()||'ወደ ሱቅ ማውረድ',
+        giverName:document.getElementById('tr-giver-name').value.trim()||'', giverSig:getSig('sig-tr-giver'),
+        receiverName:document.getElementById('tr-receiver-name').value.trim()||'', receiverSig:getSig('sig-tr-receiver'),
+        status:'pending', items:[...carts.transfer], totalCost, total, words:words(total)
+      });
+      carts.transfer=[]; clearSig('sig-tr-giver'); clearSig('sig-tr-receiver'); saveState(); renderCart('transfer'); refreshAll(); showToast('ለሥራ አስኪያጅ ተልኳል!');
     }
     function submitCredit(){
-      if(!carts.credit.length) return showToast('ዕቃ ይጨምሩ!', 'error');
-      const total = carts.credit.reduce((s,x)=>s+x.total,0);
-      const debtor = `${document.getElementById('cr-entity').value} (${document.getElementById('cr-category').value})`;
-      state.credits.unshift({id:`CRD-${state.counters.cr++}`,date:document.getElementById('cr-date').value.trim()||toEth().str,debtor,status:'pending',returned:false,items:[...carts.credit],total,words:words(total)});
-      carts.credit=[]; saveState(); renderCart('credit'); refreshAll(); showToast('ለሥራ አስኪያጅ ተልኳል!');
+      if(!carts.credit.length)return showToast('ዕቃ ይጨምሩ!','error');
+      const total=carts.credit.reduce((s,x)=>s+x.total,0);
+      state.credits.unshift({
+        id:`CRD-${state.counters.cr++}`, date:document.getElementById('cr-date').value.trim()||toEth().str,
+        debtor:`${document.getElementById('cr-entity').value} (${document.getElementById('cr-category').value})`,
+        receiverName:document.getElementById('cr-receiver-name').value.trim()||'', receiverSig:getSig('sig-cr'),
+        status:'pending', returned:false, items:[...carts.credit], total, words:words(total)
+      });
+      carts.credit=[]; clearSig('sig-cr'); saveState(); renderCart('credit'); refreshAll(); showToast('ለሥራ አስኪያጅ ተልኳል!');
     }
     function handleAddCatalogItem(e){
-      e.preventDefault();
-      const code = document.getElementById('cat-code').value.trim().toUpperCase();
-      if(state.items.some(x=>x.code===code)) return showToast('ኮድ አለ!', 'error');
-      state.items.push({code,category:document.getElementById('cat-category').value,name:document.getElementById('cat-name').value.trim(),unit:document.getElementById('cat-unit').value,price:parseFloat(document.getElementById('cat-price').value)||0,storeQty:0,shopQty:0});
+      e.preventDefault(); const code=document.getElementById('cat-code').value.trim().toUpperCase();
+      if(state.items.some(x=>x.code===code))return showToast('ኮድ አለ!','error');
+      state.items.push({code,category:document.getElementById('cat-category').value,name:document.getElementById('cat-name').value.trim(),unit:document.getElementById('cat-unit').value,cost:parseFloat(document.getElementById('cat-cost').value)||0,price:parseFloat(document.getElementById('cat-price').value)||0,storeQty:0,shopQty:0});
       e.target.reset(); saveState(); refreshAll(); showToast('ተመዝግቧል!');
     }
     function submitCashSale(){
-      if(!carts.sale.length) return showToast('ዕቃ ይጨምሩ!', 'error');
-      for(const l of carts.sale){ const it=state.items.find(x=>x.code===l.code); if(!it||it.shopQty<l.qty) return showToast(`${l.name} በሱቅ የለም!`, 'error'); }
-      for(const l of carts.sale){ const it=state.items.find(x=>x.code===l.code); it.shopQty-=l.qty; }
-      const total = carts.sale.reduce((s,x)=>s+x.total,0), buyer = document.getElementById('sale-buyer').value.trim()||'ደንበኛ', date = document.getElementById('sale-date').value.trim()||toEth().str;
-      const id = `CSI-${state.counters.csi++}`;
-      const rec = {id,date,buyer,status:'approved',items:[...carts.sale],total,words:words(total)};
+      if(!carts.sale.length)return showToast('ዕቃ ይጨምሩ!','error');
+      const buyer=document.getElementById('sale-buyer').value.trim();
+      if(!buyer)return showToast('የገዢውን ስም ያስገቡ!','error');
+      for(const l of carts.sale){const it=state.items.find(x=>x.code===l.code);if(!it||it.shopQty<l.qty)return showToast('በሱቅ በቂ የለም!','error');}
+      for(const l of carts.sale){const it=state.items.find(x=>x.code===l.code);it.shopQty-=l.qty;}
+      const total=carts.sale.reduce((s,x)=>s+x.total,0), date=document.getElementById('sale-date').value.trim()||toEth().str, id=`CSI-${state.counters.csi++}`;
+      const rec={id,date,buyer,cashierName:document.getElementById('sale-cashier-name').value.trim()||'',cashierSig:getSig('sig-sale'),status:'approved',items:[...carts.sale],total,words:words(total)};
       state.cashSales.unshift(rec);
-      state.lastSaleMsg = `${date} — ${rec.items.map(i=>`${i.name} (${i.qty})`).join(', ')} = ${total.toLocaleString()} ብር`;
-      carts.sale=[]; saveState(); renderCart('sale'); refreshAll(); openVoucher('cash',id);
+      state.lastSaleMsg=`${date} — ${buyer}: ${rec.items.map(i=>`${i.name} (${i.qty})`).join(', ')} = ${total.toLocaleString()} ብር`;
+      carts.sale=[]; document.getElementById('sale-buyer').value=''; clearSig('sig-sale');
+      saveState(); renderCart('sale'); refreshAll(); openVoucher('cash',id);
     }
 
-    // Approvals & Credit Return
     function approveTx(kind,id){
-      if(kind==='receiving'){const r=state.receivings.find(x=>x.id===id);if(!r||r.status!=='pending')return;r.items.forEach(li=>{const it=state.items.find(x=>x.code===li.code);if(it){it.storeQty+=li.qty;it.price=li.price;}});r.status='approved';}
-      else if(kind==='transfer'){const t=state.transfers.find(x=>x.id===id);if(!t||t.status!=='pending')return;for(const li of t.items){const it=state.items.find(x=>x.code===li.code);if(!it||it.storeQty<li.qty)return showToast(`በስቶር በቂ ${li.name} የለም!`,'error');}t.items.forEach(li=>{const it=state.items.find(x=>x.code===li.code);it.storeQty-=li.qty;it.shopQty+=li.qty;});t.status='approved';}
-      else if(kind==='credit'){const c=state.credits.find(x=>x.id===id);if(!c||c.status!=='pending')return;for(const li of c.items){const it=state.items.find(x=>x.code===li.code);if(!it||it.storeQty<li.qty)return showToast(`በስቶር በቂ ${li.name} የለም!`,'error');}c.items.forEach(li=>{const it=state.items.find(x=>x.code===li.code);it.storeQty-=li.qty;});c.status='approved';}
+      if(kind==='receiving'){const r=state.receivings.find(x=>x.id===id);if(!r||r.status!=='pending')return;r.items.forEach(li=>{const it=state.items.find(x=>x.code===li.code);if(it){it.storeQty+=li.qty;it.cost=li.price;}});r.status='approved';}
+      else if(kind==='transfer'){const t=state.transfers.find(x=>x.id===id);if(!t||t.status!=='pending')return;for(const li of t.items){const it=state.items.find(x=>x.code===li.code);if(!it||it.storeQty<li.qty)return showToast('በስቶር በቂ የለም!','error');}t.items.forEach(li=>{const it=state.items.find(x=>x.code===li.code);it.storeQty-=li.qty;it.shopQty+=li.qty;it.cost=li.cost;it.price=li.price;});t.status='approved';}
+      else if(kind==='credit'){const c=state.credits.find(x=>x.id===id);if(!c||c.status!=='pending')return;for(const li of c.items){const it=state.items.find(x=>x.code===li.code);if(!it||it.storeQty<li.qty)return showToast('በስቶር በቂ የለም!','error');}c.items.forEach(li=>{const it=state.items.find(x=>x.code===li.code);it.storeQty-=li.qty;});c.status='approved';}
       saveState(); refreshAll(); showToast('ጸድቋል!');
     }
-    function rejectTx(kind,id){ const arr=kind==='receiving'?state.receivings:kind==='transfer'?state.transfers:state.credits; const o=arr.find(x=>x.id===id); if(o){o.status='rejected';saveState();refreshAll();showToast('ውድቅ ተደርጓል!','warn');} }
-    function toggleCreditReturn(id){ const c=state.credits.find(x=>x.id===id); if(!c)return; c.returned=!c.returned; if(c.returned){c.items.forEach(li=>{const it=state.items.find(x=>x.code===li.code);if(it)it.storeQty+=li.qty;});} saveState(); refreshAll(); showToast(c.returned?'ተመልሷል ተብሎ ተመዝግቧል!':'እዳው እንደገና ክፍት ሆኗል!'); }
+    function rejectTx(kind,id){const arr=kind==='receiving'?state.receivings:kind==='transfer'?state.transfers:state.credits;const o=arr.find(x=>x.id===id);if(o){o.status='rejected';saveState();refreshAll();}}
+    function toggleCreditReturn(id){const c=state.credits.find(x=>x.id===id);if(!c)return;c.returned=!c.returned;if(c.returned)c.items.forEach(li=>{const it=state.items.find(x=>x.code===li.code);if(it)it.storeQty+=li.qty;});saveState();refreshAll();}
 
-    // Filtering
-    function filterByPeriod(list, period, fromStr, toStr){
-      const now = toEth();
+    function filterByPeriod(list,period,fromStr,toStr){
+      const now=toEth();
       return list.filter(x=>{
-        const [d,m,y] = String(x.date||'').split('/').map(Number);
-        if(period==='day') return d===now.ed && m===now.em && y===now.ey;
-        if(period==='month') return m===now.em && y===now.ey;
-        if(period==='quarter') return y===now.ey && Math.ceil((m||1)/3)===Math.ceil(now.em/3);
-        if(period==='year') return y===now.ey;
-        if(period==='range' && fromStr && toStr){
-          const val = (y||0)*10000+(m||0)*100+(d||0);
-          const [fd,fm,fy] = fromStr.split('/').map(Number), [td,tm,ty] = toStr.split('/').map(Number);
-          return val >= ((fy||0)*10000+(fm||0)*100+(fd||0)) && val <= ((ty||0)*10000+(tm||0)*100+(td||0));
+        const[d,m,y]=String(x.date||'').split('/').map(Number);
+        if(period==='day')return d===now.ed&&m===now.em&&y===now.ey;
+        if(period==='month')return m===now.em&&y===now.ey;
+        if(period==='quarter')return y===now.ey&&Math.ceil((m||1)/3)===Math.ceil(now.em/3);
+        if(period==='year')return y===now.ey;
+        if(period==='range'&&fromStr&&toStr){
+          const v=(y||0)*1e4+(m||0)*100+(d||0);
+          const[fd,fm,fy]=fromStr.split('/').map(Number),[td,tm,ty]=toStr.split('/').map(Number);
+          return v>=((fy||0)*1e4+(fm||0)*100+(fd||0))&&v<=((ty||0)*1e4+(tm||0)*100+(td||0));
         }
         return true;
       });
     }
 
-    // Voucher & Print
     function openVoucher(kind,id){
-      let doc,title,pLabel,pVal,sigs;
-      if(kind==='cash'){doc=state.cashSales.find(x=>x.id===id);title='የእጅ በእጅ ሽያጭ ደረሰኝ (Cash Sales Invoice)';pLabel='ከ (ገዢ):';pVal=doc.buyer;sigs=['የገንዘብ ተቀባይ ስምና ፊርማ'];}
-      else if(kind==='credit'){doc=state.credits.find(x=>x.id===id);title='የዱቤ ሽያጭ ደረሰኝ (Credit Sales Invoice)';pLabel='ለ (ተበዳሪ):';pVal=doc.debtor;sigs=['ገንዘብ ተቀባይ','አስረካቢ','ያጸደቀው','ተረካቢ'];}
-      else{doc=state.receivings.find(x=>x.id===id);title='ዕቃ ገቢ ማድረጊያ ደረሰኝ (GRV)';pLabel='ከ (አቅራቢ):';pVal=doc.supplier;sigs=['ተረካቢ','አስረካቢ'];}
+      let doc,title,pLabel,pVal,sigs=[];
+      if(kind==='cash'){doc=state.cashSales.find(x=>x.id===id);title='የእጅ በእጅ ሽያጭ ደረሰኝ (Cash Sales Invoice)';pLabel='ገዢ:';pVal=doc?.buyer;sigs=[{label:'የገንዘብ ተቀባይ',name:doc?.cashierName,img:doc?.cashierSig}];}
+      else if(kind==='credit'){doc=state.credits.find(x=>x.id===id);title='የዱቤ ሽያጭ ደረሰኝ';pLabel='ተበዳሪ:';pVal=doc?.debtor;sigs=[{label:'ተቀባይ',name:doc?.receiverName,img:doc?.receiverSig},{label:'ያጸደቀው',name:'',img:''}];}
+      else if(kind==='transfer'){doc=state.transfers.find(x=>x.id===id);title='ወደ ሱቅ ዕቃ ማውረጃ ሰነድ';pLabel='ማስታወሻ:';pVal=doc?.note;sigs=[{label:'አስረካቢ (ስቶር)',name:doc?.giverName,img:doc?.giverSig},{label:'ተቀባይ (ሱቅ)',name:doc?.receiverName,img:doc?.receiverSig}];}
+      else{doc=state.receivings.find(x=>x.id===id);title=`ዕቃ ገቢ ሰነድ (${doc?.source||''})`;pLabel='ከ:';pVal=`${doc?.source||''} — ${doc?.supplier||''}`;sigs=[{label:'ተረካቢ',name:doc?.receiverName,img:doc?.receiverSig}];}
       if(!doc)return;
-      document.getElementById('v-title').textContent=title; document.getElementById('v-no').textContent=doc.id; document.getElementById('v-date').textContent=doc.date;
+      document.getElementById('v-title').textContent=title;document.getElementById('v-no').textContent=doc.id;document.getElementById('v-date').textContent=doc.date;
       document.getElementById('v-status').textContent=doc.status==='approved'?'የጸደቀ':doc.status==='rejected'?'ውድቅ':'በመጠባበቅ ላይ';
-      document.getElementById('v-party-label').textContent=pLabel; document.getElementById('v-party').textContent=pVal;
-      document.getElementById('v-thead').innerHTML=`<tr><th class="border p-2">ተ.ቁ</th><th class="border p-2">ኮድ</th><th class="border p-2 text-left">ስም</th><th class="border p-2">ብዛት</th><th class="border p-2">መለኪያ</th><th class="border p-2 text-right">ዋጋ</th><th class="border p-2 text-right">ጠቅላላ</th><th class="border p-2">ምርመራ</th></tr>`;
-      document.getElementById('v-items-body').innerHTML=doc.items.map((it,i)=>`<tr><td class="border p-2 text-center">${i+1}</td><td class="border p-2 text-center font-mono">${it.code}</td><td class="border p-2 font-bold">${it.name}</td><td class="border p-2 text-center font-bold">${it.qty}</td><td class="border p-2 text-center">${it.unit}</td><td class="border p-2 text-right">${it.price.toLocaleString()}</td><td class="border p-2 text-right font-bold">${it.total.toLocaleString()}</td><td class="border p-2">${it.note||''}</td></tr>`).join('');
-      document.getElementById('v-tfoot').innerHTML=`<tr class="bg-slate-100 font-extrabold"><td colspan="6" class="border p-2 text-right">ጠቅላላ ድምር</td><td class="border p-2 text-right">${doc.total.toLocaleString()} ብር</td><td class="border p-2"></td></tr>`;
-      document.getElementById('v-words').textContent=doc.words;
-      document.getElementById('v-signatures').innerHTML=sigs.map(s=>`<div class="pt-6"><div class="w-36 border-b border-slate-800 mx-auto mb-1"></div><p class="font-bold">${s}</p></div>`).join('');
-      renderAssets(); document.getElementById('voucher-modal').classList.remove('hidden'); lucide.createIcons();
-    }
-    function printShopStock(){
-      document.getElementById('v-title').textContent='የሱቅ የሁሉም ዕቃዎች ስቶክ ሪፖርት'; document.getElementById('v-no').textContent='STK-SHOP'; document.getElementById('v-date').textContent=toEth().str; document.getElementById('v-status').textContent='የጸደቀ';
-      document.getElementById('v-party-label').textContent='ክፍል:'; document.getElementById('v-party').textContent='የሱቅ ሽያጭ';
-      document.getElementById('v-thead').innerHTML=`<tr><th class="border p-2">ተ.ቁ</th><th class="border p-2">ኮድ</th><th class="border p-2 text-left">ስም</th><th class="border p-2">መለኪያ</th><th class="border p-2 text-right">ዋጋ</th><th class="border p-2">በሱቅ ያለ</th></tr>`;
-      document.getElementById('v-items-body').innerHTML=state.items.map((it,i)=>`<tr><td class="border p-2 text-center">${i+1}</td><td class="border p-2 font-mono">${it.code}</td><td class="border p-2 font-bold">${it.name}</td><td class="border p-2 text-center">${it.unit}</td><td class="border p-2 text-right">${it.price.toLocaleString()}</td><td class="border p-2 text-center font-bold">${it.shopQty}</td></tr>`).join('');
-      document.getElementById('v-tfoot').innerHTML=''; document.getElementById('v-words').textContent=`ጠቅላላ የሱቅ ብዛት: ${state.items.reduce((s,x)=>s+x.shopQty,0)}`;
-      document.getElementById('v-signatures').innerHTML=`<div class="pt-6"><div class="w-36 border-b border-slate-800 mx-auto mb-1"></div><p class="font-bold">የሱቅ ባለሙያ</p></div>`;
+      document.getElementById('v-party-label').textContent=pLabel;document.getElementById('v-party').textContent=pVal||'';
+      if(kind==='transfer'){
+        document.getElementById('v-thead').innerHTML=`<tr><th class="border p-2">ተ.ቁ</th><th class="border p-2">ኮድ</th><th class="border p-2">ስም</th><th class="border p-2">ብዛት</th><th class="border p-2">የተገዛበት</th><th class="border p-2">ድምር የተገዛበት</th><th class="border p-2">መሸጫ</th><th class="border p-2">ድምር መሸጫ</th></tr>`;
+        document.getElementById('v-items-body').innerHTML=doc.items.map((it,i)=>`<tr><td class="border p-2 text-center">${i+1}</td><td class="border p-2">${it.code}</td><td class="border p-2">${it.name}</td><td class="border p-2 text-center">${it.qty}</td><td class="border p-2 text-right">${it.cost}</td><td class="border p-2 text-right font-bold">${it.totalCost}</td><td class="border p-2 text-right">${it.price}</td><td class="border p-2 text-right font-bold">${it.total}</td></tr>`).join('');
+        document.getElementById('v-tfoot').innerHTML=`<tr class="bg-slate-100 font-bold"><td colspan="5" class="border p-2 text-right">ድምር</td><td class="border p-2 text-right">${(doc.totalCost||0).toLocaleString()}</td><td class="border p-2"></td><td class="border p-2 text-right">${(doc.total||0).toLocaleString()}</td></tr>`;
+      } else {
+        document.getElementById('v-thead').innerHTML=`<tr><th class="border p-2">ተ.ቁ</th><th class="border p-2">ኮድ</th><th class="border p-2">ስም</th><th class="border p-2">ብዛት</th><th class="border p-2">መለኪያ</th><th class="border p-2">ዋጋ</th><th class="border p-2">ጠቅላላ</th><th class="border p-2">ምርመራ</th></tr>`;
+        document.getElementById('v-items-body').innerHTML=doc.items.map((it,i)=>`<tr><td class="border p-2 text-center">${i+1}</td><td class="border p-2">${it.code}</td><td class="border p-2">${it.name}</td><td class="border p-2 text-center">${it.qty}</td><td class="border p-2 text-center">${it.unit}</td><td class="border p-2 text-right">${it.price}</td><td class="border p-2 text-right font-bold">${it.total}</td><td class="border p-2">${it.note||''}</td></tr>`).join('');
+        document.getElementById('v-tfoot').innerHTML=`<tr class="bg-slate-100 font-bold"><td colspan="6" class="border p-2 text-right">ድምር</td><td class="border p-2 text-right">${(doc.total||0).toLocaleString()} ብር</td><td class="border p-2"></td></tr>`;
+      }
+      document.getElementById('v-words').textContent=doc.words||words(doc.total||0);
+      document.getElementById('v-signatures').innerHTML=sigs.map(s=>`<div class="text-center min-w-[140px]">${s.img?`<img src="${s.img}" class="h-12 mx-auto mb-1 object-contain"/>`:'<div class="h-12"></div>'}<div class="w-36 border-b border-slate-800 mx-auto mb-1"></div><p class="font-bold">${s.label}</p>${s.name?`<p class="text-[11px]">${s.name}</p>`:''}</div>`).join('');
       renderAssets(); document.getElementById('voucher-modal').classList.remove('hidden');
     }
-    function printReport(role){
-      const sales = role==='shop' ? filterByPeriod(state.cashSales, document.getElementById('shop-period').value, document.getElementById('shop-from').value, document.getElementById('shop-to').value)
-        : filterByPeriod(state.cashSales, document.getElementById('admin-period').value, document.getElementById('admin-from').value, document.getElementById('admin-to').value);
-      const total = sales.reduce((s,x)=>s+x.total,0);
-      document.getElementById('v-title').textContent='የሽያጭ ሪፖርት'; document.getElementById('v-no').textContent='RPT'; document.getElementById('v-date').textContent=toEth().str; document.getElementById('v-status').textContent='ሪፖርት';
-      document.getElementById('v-party-label').textContent='የተዘጋጀለት:'; document.getElementById('v-party').textContent=role==='admin'?'ሥራ አስኪያጅ':'ሱቅ';
-      document.getElementById('v-thead').innerHTML=`<tr><th class="border p-2">ቁጥር</th><th class="border p-2">ቀን</th><th class="border p-2 text-left">ገዢ</th><th class="border p-2 text-right">ጠቅላላ</th></tr>`;
-      document.getElementById('v-items-body').innerHTML=sales.map(s=>`<tr><td class="border p-2 font-mono">${s.id}</td><td class="border p-2">${s.date}</td><td class="border p-2">${s.buyer}</td><td class="border p-2 text-right font-bold">${s.total.toLocaleString()} ብር</td></tr>`).join('');
-      document.getElementById('v-tfoot').innerHTML=`<tr class="bg-slate-100 font-extrabold"><td colspan="3" class="border p-2 text-right">ድምር</td><td class="border p-2 text-right">${total.toLocaleString()} ብር</td></tr>`;
-      document.getElementById('v-words').textContent=words(total);
-      document.getElementById('v-signatures').innerHTML=`<div class="pt-6"><div class="w-36 border-b border-slate-800 mx-auto mb-1"></div><p class="font-bold">ፊርማ</p></div>`;
-      renderAssets(); document.getElementById('voucher-modal').classList.remove('hidden');
-    }
-    function closeVoucherModal(){ document.getElementById('voucher-modal').classList.add('hidden'); }
 
-    // Tabs & Renders
-    function switchAdminTab(t){ document.querySelectorAll('.admin-panel').forEach(p=>p.classList.add('hidden')); document.getElementById(`admin-panel-${t}`).classList.remove('hidden'); document.querySelectorAll('.admin-tab').forEach(b=>b.className='admin-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border'); document.getElementById(`admin-tab-${t}`).className='admin-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-mkRoyal text-white'; }
-    function switchStoreTab(t){ document.querySelectorAll('.store-panel').forEach(p=>p.classList.add('hidden')); document.getElementById(`store-panel-${t}`).classList.remove('hidden'); document.querySelectorAll('.store-tab').forEach(b=>b.className='store-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border'); document.getElementById(`store-tab-${t}`).className='store-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-mkGold text-white'; }
-    function badge(s){ return s==='approved'?`<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-mkGreen text-[11px] font-bold">ጸድቋል</span>`:s==='rejected'?`<span class="px-2 py-0.5 rounded-full bg-red-100 text-mkMaroon text-[11px] font-bold">ውድቅ</span>`:`<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">በመጠባበቅ</span>`; }
+    function printShopStock(){
+      document.getElementById('v-title').textContent='የሱቅ ስቶክ ሪፖርት';document.getElementById('v-no').textContent='STK-SHOP';document.getElementById('v-date').textContent=toEth().str;document.getElementById('v-status').textContent='OK';
+      document.getElementById('v-party-label').textContent='ክፍል:';document.getElementById('v-party').textContent='የሱቅ ሽያጭ';
+      document.getElementById('v-thead').innerHTML=`<tr><th class="border p-2">ኮድ</th><th class="border p-2">ስም</th><th class="border p-2">መለኪያ</th><th class="border p-2">መሸጫ ዋጋ</th><th class="border p-2">በሱቅ ያለ</th></tr>`;
+      document.getElementById('v-items-body').innerHTML=state.items.map(it=>`<tr><td class="border p-2">${it.code}</td><td class="border p-2">${it.name}</td><td class="border p-2 text-center">${it.unit}</td><td class="border p-2 text-right">${it.price}</td><td class="border p-2 text-center font-bold">${it.shopQty}</td></tr>`).join('');
+      document.getElementById('v-tfoot').innerHTML='';document.getElementById('v-words').textContent='';document.getElementById('v-signatures').innerHTML='';
+      renderAssets();document.getElementById('voucher-modal').classList.remove('hidden');
+    }
+
+    function printFullReport(role){
+      const p=document.getElementById(`${role}-period`).value, f=document.getElementById(`${role}-from`).value, t=document.getElementById(`${role}-to`).value;
+      const sales=filterByPeriod(state.cashSales,p,f,t);
+      const rcvs=filterByPeriod(state.receivings,p,f,t);
+      const trs=filterByPeriod(state.transfers,p,f,t);
+      const crds=filterByPeriod(state.credits,p,f,t);
+      const sTot=sales.reduce((s,x)=>s+x.total,0);
+      document.getElementById('v-title').textContent=role==='shop'?'የሱቅ ሽያጭ ሙሉ ሪፖርት':role==='store'?'የስቶር ሙሉ ሪፖርት':'የሥራ አስኪያጅ ሙሉ ሪፖርት';
+      document.getElementById('v-no').textContent='RPT';document.getElementById('v-date').textContent=toEth().str;document.getElementById('v-status').textContent=p;
+      document.getElementById('v-party-label').textContent='የጊዜ ክልል:';document.getElementById('v-party').textContent=p==='range'?`${f} እስከ ${t}`:p;
+      document.getElementById('v-thead').innerHTML=`<tr><th class="border p-2">አይነት</th><th class="border p-2">ቁጥር</th><th class="border p-2">ቀን</th><th class="border p-2">ባለቤት / ምንጭ</th><th class="border p-2">ዕቃዎች</th><th class="border p-2">ጠቅላላ</th></tr>`;
+      const rows=[];
+      if(role!=='store') sales.forEach(s=>rows.push(`<tr><td class="border p-2">ሽያጭ</td><td class="border p-2">${s.id}</td><td class="border p-2">${s.date}</td><td class="border p-2">${s.buyer}</td><td class="border p-2">${s.items.map(i=>`${i.name} x${i.qty}`).join(', ')}</td><td class="border p-2 text-right font-bold">${s.total}</td></tr>`));
+      if(role!=='shop'){
+        rcvs.forEach(r=>rows.push(`<tr><td class="border p-2">ገቢ (${r.source||''})</td><td class="border p-2">${r.id}</td><td class="border p-2">${r.date}</td><td class="border p-2">${r.supplier}</td><td class="border p-2">${r.items.map(i=>`${i.name} x${i.qty}`).join(', ')}</td><td class="border p-2 text-right">${r.total}</td></tr>`));
+        trs.forEach(tr=>rows.push(`<tr><td class="border p-2">ማውረድ</td><td class="border p-2">${tr.id}</td><td class="border p-2">${tr.date}</td><td class="border p-2">${tr.note}</td><td class="border p-2">${tr.items.map(i=>`${i.name} x${i.qty}`).join(', ')}</td><td class="border p-2 text-right">${tr.total||0}</td></tr>`));
+        crds.forEach(c=>rows.push(`<tr><td class="border p-2">ዱቤ (${c.returned?'ተመልሷል':'እዳ'})</td><td class="border p-2">${c.id}</td><td class="border p-2">${c.date}</td><td class="border p-2">${c.debtor}</td><td class="border p-2">${c.items.map(i=>`${i.name} x${i.qty}`).join(', ')}</td><td class="border p-2 text-right">${c.total}</td></tr>`));
+      }
+      document.getElementById('v-items-body').innerHTML=rows.join('')||'<tr><td colspan="6" class="border p-4 text-center">በዚህ ጊዜ የተመዘገበ የለም</td></tr>';
+      document.getElementById('v-tfoot').innerHTML=`<tr class="bg-slate-100 font-bold"><td colspan="5" class="border p-2 text-right">የሽያጭ ድምር</td><td class="border p-2 text-right">${sTot.toLocaleString()} ብር</td></tr>`;
+      document.getElementById('v-words').textContent=words(sTot);
+      document.getElementById('v-signatures').innerHTML='';
+      renderAssets(); document.getElementById('voucher-modal').classList.remove('hidden');
+    }
+
+    function closeVoucherModal(){document.getElementById('voucher-modal').classList.add('hidden');}
+    function switchAdminTab(t){document.querySelectorAll('.admin-panel').forEach(p=>p.classList.add('hidden'));document.getElementById(`admin-panel-${t}`).classList.remove('hidden');}
+    function switchStoreTab(t){document.querySelectorAll('.store-panel').forEach(p=>p.classList.add('hidden'));document.getElementById(`store-panel-${t}`).classList.remove('hidden');setTimeout(initSigPads,100);}
 
     function renderAdmin(){
-      const period = document.getElementById('admin-period').value, from = document.getElementById('admin-from').value, to = document.getElementById('admin-to').value;
-      const sales = filterByPeriod(state.cashSales, period, from, to);
-      const pending = [
-        ...state.receivings.filter(x=>x.status==='pending').map(x=>({kind:'receiving',label:'ገቢ',party:x.supplier,...x})),
-        ...state.transfers.filter(x=>x.status==='pending').map(x=>({kind:'transfer',label:'ማውረድ',party:x.note,total:0,...x})),
+      const period=document.getElementById('admin-period').value,from=document.getElementById('admin-from').value,to=document.getElementById('admin-to').value;
+      const sales=filterByPeriod(state.cashSales,period,from,to);
+      const rcvs=filterByPeriod(state.receivings,period,from,to);
+      const trs=filterByPeriod(state.transfers,period,from,to);
+      const crds=filterByPeriod(state.credits,period,from,to);
+      const pending=[
+        ...state.receivings.filter(x=>x.status==='pending').map(x=>({kind:'receiving',label:`ገቢ (${x.source||''})`,party:x.supplier,...x})),
+        ...state.transfers.filter(x=>x.status==='pending').map(x=>({kind:'transfer',label:'ወደ ሱቅ',party:x.note,...x})),
         ...state.credits.filter(x=>x.status==='pending').map(x=>({kind:'credit',label:'ዱቤ',party:x.debtor,...x})),
       ];
-      document.getElementById('admin-live-sale-msg').textContent = state.lastSaleMsg || 'ገና አልተመዘገበም';
-      document.getElementById('kpi-pending').textContent = pending.length; document.getElementById('tab-pending-badge').textContent = pending.length;
-      document.getElementById('kpi-sales').textContent = sales.reduce((s,x)=>s+x.total,0).toLocaleString()+' ብር';
-      document.getElementById('kpi-sales-count').textContent = sales.length+' ደረሰኞች';
-      const unpaid = state.credits.filter(x=>x.status==='approved'&&!x.returned);
-      document.getElementById('kpi-credit').textContent = unpaid.reduce((s,x)=>s+x.total,0).toLocaleString()+' ብር';
-      document.getElementById('kpi-credit-count').textContent = unpaid.length+' ዝርዝሮች';
-      document.getElementById('kpi-store-qty').textContent = state.items.reduce((s,x)=>s+x.storeQty,0);
-      document.getElementById('kpi-shop-qty').textContent = state.items.reduce((s,x)=>s+x.shopQty,0);
+      document.getElementById('admin-live-sale-msg').textContent=state.lastSaleMsg;
+      document.getElementById('kpi-pending').textContent=pending.length; document.getElementById('tab-pending-badge').textContent=pending.length;
+      document.getElementById('kpi-sales').textContent=sales.reduce((s,x)=>s+x.total,0).toLocaleString()+' ብር';
+      document.getElementById('kpi-sales-count').textContent=sales.length+' ደረሰኞች';
+      const unpaid=state.credits.filter(x=>x.status==='approved'&&!x.returned);
+      document.getElementById('kpi-credit').textContent=unpaid.reduce((s,x)=>s+x.total,0).toLocaleString()+' ብር';
+      document.getElementById('kpi-credit-count').textContent=unpaid.length+' ዝርዝሮች';
+      document.getElementById('kpi-store-qty').textContent=state.items.reduce((s,x)=>s+x.storeQty,0);
+      document.getElementById('kpi-shop-qty').textContent=state.items.reduce((s,x)=>s+x.shopQty,0);
 
-      document.getElementById('approvals-list').innerHTML = pending.length ? pending.map(p=>`<div class="bg-white rounded-2xl border-2 border-amber-300 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">${p.label}</span> <span class="font-mono text-xs font-bold">${p.id}</span> <span class="text-xs text-slate-400">${p.date}</span><p class="font-bold mt-1">${p.party} — ${p.items.map(i=>`${i.code} x${i.qty}`).join(', ')}</p></div><div class="flex gap-2"><button onclick="approveTx('${p.kind}','${p.id}')" class="px-3.5 py-2 rounded-xl bg-mkGreen text-white text-xs font-bold">አጽድቅ</button><button onclick="rejectTx('${p.kind}','${p.id}')" class="px-3.5 py-2 rounded-xl bg-mkMaroon text-white text-xs font-bold">አትቀበል</button></div></div>`).join('') : `<div class="bg-white rounded-2xl border p-6 text-center text-sm text-slate-500">ምንም የሚጠበቅ የለም።</div>`;
+      document.getElementById('approvals-list').innerHTML=pending.map(p=>`<div class="bg-white rounded-2xl border-2 border-amber-300 p-4 flex flex-wrap items-center justify-between gap-3"><div><strong>${p.label}</strong> ${p.id} (${p.date}) — ${p.party}</div><div class="flex flex-wrap gap-2"><button onclick="openVoucher('${p.kind}','${p.id}')" class="px-3 py-1.5 rounded-xl bg-mkRoyal text-white text-xs font-bold">ዝርዝር ክፈት</button><button onclick="approveTx('${p.kind}','${p.id}')" class="px-3 py-1.5 rounded-xl bg-mkGreen text-white text-xs font-bold">አጽድቅ</button><button onclick="rejectTx('${p.kind}','${p.id}')" class="px-3 py-1.5 rounded-xl bg-mkMaroon text-white text-xs font-bold">አትቀበል</button></div></div>`).join('')||'<div class="p-4 text-center text-sm text-slate-500">ማረጋገጫ የሚጠብቅ የለም።</div>';
 
-      document.getElementById('admin-inventory-table').innerHTML = state.items.map(i=>`<tr><td class="px-4 py-2.5 font-mono text-xs font-bold">${i.code}</td><td class="px-4 py-2.5 font-bold">${i.name}</td><td class="px-4 py-2.5">${i.category}</td><td class="px-4 py-2.5 text-center">${i.unit}</td><td class="px-4 py-2.5 text-right">${i.price.toLocaleString()}</td><td class="px-4 py-2.5 text-center font-bold text-mkGold-dark">${i.storeQty}</td><td class="px-4 py-2.5 text-center font-bold text-mkGreen">${i.shopQty}</td></tr>`).join('');
-      document.getElementById('admin-cash-table').innerHTML = sales.map(s=>`<tr><td class="px-4 py-2.5 font-mono text-xs font-bold">${s.id}</td><td class="px-4 py-2.5 text-xs">${s.date}</td><td class="px-4 py-2.5 font-bold">${s.buyer}</td><td class="px-4 py-2.5 text-xs">${s.items.map(i=>`${i.name} x${i.qty}`).join(', ')}</td><td class="px-4 py-2.5 text-right font-bold">${s.total.toLocaleString()} ብር</td><td class="px-4 py-2.5 text-center"><button onclick="openVoucher('cash','${s.id}')" class="px-2.5 py-1 rounded bg-mkRoyal text-white text-xs font-bold">ደረሰኝ</button></td></tr>`).join('');
-      document.getElementById('admin-credit-table').innerHTML = state.credits.map(c=>`<tr><td class="px-4 py-2.5 font-mono text-xs font-bold">${c.id}</td><td class="px-4 py-2.5 text-xs">${c.date}</td><td class="px-4 py-2.5 font-bold">${c.debtor}</td><td class="px-4 py-2.5 text-right font-bold">${c.total.toLocaleString()} ብር</td><td class="px-4 py-2.5 text-center">${c.returned?'<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-mkGreen text-xs font-bold">ተመልሷል</span>':'<span class="px-2 py-0.5 rounded-full bg-red-100 text-mkMaroon text-xs font-bold">አልተመለሰም</span>'}</td><td class="px-4 py-2.5 text-center"><button onclick="toggleCreditReturn('${c.id}')" class="px-2.5 py-1 rounded bg-slate-800 text-white text-xs font-bold">${c.returned?'ክፈት':'ተመልሷል'}</button></td><td class="px-4 py-2.5 text-center"><button onclick="openVoucher('credit','${c.id}')" class="px-2.5 py-1 rounded bg-mkMaroon text-white text-xs font-bold">ደረሰኝ</button></td></tr>`).join('');
-      document.getElementById('admin-receiving-table').innerHTML = state.receivings.map(r=>`<tr><td class="px-4 py-2.5 font-mono text-xs font-bold">${r.id}</td><td class="px-4 py-2.5 text-xs">${r.date}</td><td class="px-4 py-2.5 font-bold">${r.supplier}</td><td class="px-4 py-2.5 text-center">${badge(r.status)}</td><td class="px-4 py-2.5 text-right font-bold">${r.total.toLocaleString()} ብር</td><td class="px-4 py-2.5 text-center"><button onclick="openVoucher('receiving','${r.id}')" class="px-2.5 py-1 rounded bg-mkGold text-white text-xs font-bold">ሰነድ</button></td></tr>`).join('');
-
-      document.getElementById('sb-url').value = state.cloud?.url||''; document.getElementById('sb-key').value = state.cloud?.key||'';
-      document.getElementById('set-pass-admin').value = state.passwords.admin; document.getElementById('set-pass-store').value = state.passwords.store; document.getElementById('set-pass-shop').value = state.passwords.shop;
+      document.getElementById('admin-inventory-table').innerHTML=state.items.map(i=>`<tr><td class="p-3">${i.code}</td><td class="p-3">${i.name}</td><td class="p-3 text-center">${i.unit}</td><td class="p-3 text-right">${i.cost??0}</td><td class="p-3 text-right">${i.price}</td><td class="p-3 text-center font-bold">${i.storeQty}</td><td class="p-3 text-center font-bold text-mkGreen">${i.shopQty}</td></tr>`).join('');
+      document.getElementById('admin-cash-table').innerHTML=sales.map(s=>`<tr><td class="p-3">${s.id}</td><td class="p-3">${s.date}</td><td class="p-3 font-bold">${s.buyer}</td><td class="p-3 text-xs">${s.items.map(i=>`${i.name} x${i.qty}`).join(', ')}</td><td class="p-3 text-right font-bold">${s.total}</td><td class="p-3 text-center"><button onclick="openVoucher('cash','${s.id}')" class="px-2 py-1 rounded bg-mkRoyal text-white text-xs">ደረሰኝ</button></td></tr>`).join('');
+      document.getElementById('admin-credit-table').innerHTML=crds.map(c=>`<tr><td class="p-3">${c.id}</td><td class="p-3">${c.date}</td><td class="p-3 font-bold">${c.debtor}</td><td class="p-3 text-xs">${c.items.map(i=>`${i.name} x${i.qty}`).join(', ')}</td><td class="p-3 text-right font-bold">${c.total}</td><td class="p-3 text-center">${c.returned?'ተመልሷል':'እዳ'}</td><td class="p-3 text-center"><button onclick="toggleCreditReturn('${c.id}')" class="px-2 py-1 rounded bg-slate-800 text-white text-xs">ቀይር</button></td><td class="p-3 text-center"><button onclick="openVoucher('credit','${c.id}')" class="px-2 py-1 rounded bg-mkMaroon text-white text-xs">ሰነድ</button></td></tr>`).join('');
+      document.getElementById('admin-receiving-table').innerHTML=rcvs.map(r=>`<tr><td class="p-3">${r.id}</td><td class="p-3">${r.date}</td><td class="p-3 font-bold">${r.source||''}</td><td class="p-3">${r.supplier}</td><td class="p-3 text-center">${r.status}</td><td class="p-3 text-right">${r.total}</td><td class="p-3 text-center"><button onclick="openVoucher('receiving','${r.id}')" class="px-2 py-1 rounded bg-mkGold text-white text-xs">ሰነድ</button></td></tr>`).join('');
+      document.getElementById('admin-transfer-table').innerHTML=trs.map(t=>`<tr><td class="p-3">${t.id}</td><td class="p-3">${t.date}</td><td class="p-3 text-xs">${t.items.map(i=>`${i.name} x${i.qty}`).join(', ')}</td><td class="p-3 text-center">${t.status}</td><td class="p-3 text-right">${t.totalCost||0}</td><td class="p-3 text-right font-bold">${t.total||0}</td><td class="p-3 text-center"><button onclick="openVoucher('transfer','${t.id}')" class="px-2 py-1 rounded bg-mkRoyal text-white text-xs">ሰነድ</button></td></tr>`).join('');
+      document.getElementById('sb-url').value=state.cloud?.url||'';document.getElementById('sb-key').value=state.cloud?.key||'';
     }
 
     function renderStore(){
-      const period = document.getElementById('store-period').value, from = document.getElementById('store-from').value, to = document.getElementById('store-to').value;
-      document.getElementById('store-stock-summary').innerHTML = state.items.map(i=>`<tr><td class="p-2 border font-mono">${i.code}</td><td class="p-2 border font-bold">${i.name}</td><td class="p-2 border text-center font-bold text-mkGold-dark">${i.storeQty}</td><td class="p-2 border text-center font-bold text-mkGreen">${i.shopQty}</td></tr>`).join('');
-      const rows = [
-        ...filterByPeriod(state.receivings,period,from,to).map(r=>`<tr><td class="px-4 py-2.5 font-mono text-xs">${r.id}</td><td class="px-4 py-2.5 text-xs">${r.date}</td><td class="px-4 py-2.5 font-bold">ገቢ</td><td class="px-4 py-2.5">${r.supplier}</td><td class="px-4 py-2.5 text-center">${badge(r.status)}</td><td class="px-4 py-2.5 text-center"><button onclick="openVoucher('receiving','${r.id}')" class="px-2.5 py-1 rounded bg-mkGold text-white text-xs font-bold">ሰነድ</button></td></tr>`),
-        ...filterByPeriod(state.transfers,period,from,to).map(t=>`<tr><td class="px-4 py-2.5 font-mono text-xs">${t.id}</td><td class="px-4 py-2.5 text-xs">${t.date}</td><td class="px-4 py-2.5 font-bold">ማውረድ</td><td class="px-4 py-2.5">${t.note}</td><td class="px-4 py-2.5 text-center">${badge(t.status)}</td><td class="px-4 py-2.5 text-center">-</td></tr>`),
-        ...filterByPeriod(state.credits,period,from,to).map(c=>`<tr><td class="px-4 py-2.5 font-mono text-xs">${c.id}</td><td class="px-4 py-2.5 text-xs">${c.date}</td><td class="px-4 py-2.5 font-bold">ዱቤ</td><td class="px-4 py-2.5">${c.debtor} (${c.returned?'ተመልሷል':'እዳ'})</td><td class="px-4 py-2.5 text-center">${badge(c.status)}</td><td class="px-4 py-2.5 text-center"><button onclick="openVoucher('credit','${c.id}')" class="px-2.5 py-1 rounded bg-mkMaroon text-white text-xs font-bold">ደረሰኝ</button></td></tr>`),
+      const period=document.getElementById('store-period').value,from=document.getElementById('store-from').value,to=document.getElementById('store-to').value;
+      document.getElementById('store-stock-summary').innerHTML=state.items.map(i=>`<tr><td class="p-2 border">${i.code}</td><td class="p-2 border">${i.name}</td><td class="p-2 border text-center">${i.storeQty}</td><td class="p-2 border text-center">${i.shopQty}</td></tr>`).join('');
+      const rows=[
+        ...filterByPeriod(state.receivings,period,from,to).map(r=>`<tr><td class="p-3">${r.id}</td><td class="p-3">${r.date}</td><td class="p-3">ገቢ (${r.source||''})</td><td class="p-3">${r.supplier}</td><td class="p-3 text-center">${r.status}</td><td class="p-3 text-center"><button onclick="openVoucher('receiving','${r.id}')" class="px-2 py-1 rounded bg-mkGold text-white text-xs">ሰነድ</button></td></tr>`),
+        ...filterByPeriod(state.transfers,period,from,to).map(t=>`<tr><td class="p-3">${t.id}</td><td class="p-3">${t.date}</td><td class="p-3">ማውረድ</td><td class="p-3">${t.note}</td><td class="p-3 text-center">${t.status}</td><td class="p-3 text-center"><button onclick="openVoucher('transfer','${t.id}')" class="px-2 py-1 rounded bg-mkRoyal text-white text-xs">ሰነድ</button></td></tr>`),
+        ...filterByPeriod(state.credits,period,from,to).map(c=>`<tr><td class="p-3">${c.id}</td><td class="p-3">${c.date}</td><td class="p-3">ዱቤ</td><td class="p-3">${c.debtor}</td><td class="p-3 text-center">${c.status}</td><td class="p-3 text-center"><button onclick="openVoucher('credit','${c.id}')" class="px-2 py-1 rounded bg-mkMaroon text-white text-xs">ደረሰኝ</button></td></tr>`),
       ];
-      document.getElementById('store-history-table').innerHTML = rows.join('') || `<tr><td colspan="6" class="p-4 text-center text-slate-400">ምንም መዝገብ የለም</td></tr>`;
+      document.getElementById('store-history-table').innerHTML=rows.join('')||'<tr><td colspan="6" class="p-4 text-center">የለም</td></tr>';
     }
 
     function renderShop(){
-      document.getElementById('shop-stock-table').innerHTML = state.items.map(i=>`<tr><td class="px-4 py-2.5 font-mono text-xs font-bold">${i.code}</td><td class="px-4 py-2.5 font-bold">${i.name}</td><td class="px-4 py-2.5 text-center">${i.unit}</td><td class="px-4 py-2.5 text-right">${i.price.toLocaleString()}</td><td class="px-4 py-2.5 text-center font-bold text-mkGreen">${i.shopQty}</td></tr>`).join('');
-      const sales = filterByPeriod(state.cashSales, document.getElementById('shop-period').value, document.getElementById('shop-from').value, document.getElementById('shop-to').value);
-      document.getElementById('shop-sales-table').innerHTML = sales.map(s=>`<tr><td class="px-4 py-2.5 font-mono text-xs font-bold">${s.id}</td><td class="px-4 py-2.5 text-xs">${s.date}</td><td class="px-4 py-2.5 font-bold">${s.buyer}</td><td class="px-4 py-2.5 text-right font-bold">${s.total.toLocaleString()} ብር</td><td class="px-4 py-2.5 text-center"><button onclick="openVoucher('cash','${s.id}')" class="px-2.5 py-1 rounded bg-mkGreen text-white text-xs font-bold">ደረሰኝ</button></td></tr>`).join('');
+      document.getElementById('shop-stock-table').innerHTML=state.items.map(i=>`<tr><td class="p-2 border">${i.code}</td><td class="p-2 border">${i.name}</td><td class="p-2 border text-center">${i.unit}</td><td class="p-2 border text-right">${i.price}</td><td class="p-2 border text-center font-bold">${i.shopQty}</td></tr>`).join('');
+      const sales=filterByPeriod(state.cashSales,document.getElementById('shop-period').value,document.getElementById('shop-from').value,document.getElementById('shop-to').value);
+      document.getElementById('shop-sales-table').innerHTML=sales.map(s=>`<tr><td class="p-3">${s.id}</td><td class="p-3">${s.date}</td><td class="p-3 font-bold">${s.buyer}</td><td class="p-3 text-xs">${s.items.map(i=>`${i.name} x${i.qty}`).join(', ')}</td><td class="p-3 text-right font-bold">${s.total}</td><td class="p-3 text-center"><button onclick="openVoucher('cash','${s.id}')" class="px-2 py-1 rounded bg-mkGreen text-white text-xs">ደረሰኝ</button></td></tr>`).join('')||'<tr><td colspan="6" class="p-4 text-center">በዚህ ጊዜ ሽያጭ የለም</td></tr>';
     }
 
-    function refreshAll(){
-      populateDropdowns(); populateCreditEntities(); renderAssets();
-      if(loggedInRole==='admin') renderAdmin();
-      if(loggedInRole==='store') renderStore();
-      if(loggedInRole==='shop') renderShop();
-      lucide.createIcons();
-    }
-
+    function refreshAll(){populateDropdowns();populateCreditEntities();renderAssets();if(loggedInRole==='admin')renderAdmin();if(loggedInRole==='store')renderStore();if(loggedInRole==='shop')renderShop();}
     window.addEventListener('DOMContentLoaded',()=>{
-      const eth = toEth();
-      document.getElementById('login-eth-date').textContent = `የዛሬ ቀን (ኢ.አ): ${eth.label} (${eth.str})`;
+      const eth=toEth();
+      document.getElementById('login-eth-date').textContent=`የዛሬ ቀን (ኢ.አ): ${eth.label} (${eth.str})`;
       ['rcv-date','tr-date','cr-date','sale-date'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=eth.str;});
-      initUrlRole(); renderAssets(); lucide.createIcons();
-      if(hasCloud()){ pullFromCloud(); setInterval(()=>pullFromCloud(), 5000); }
+      initUrlRole(); renderAssets();
+      if(hasCloud()){pullFromCloud();setInterval(()=>pullFromCloud(),5000);}
     });
   </script>
 </body>
