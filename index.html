@@ -725,7 +725,7 @@
     function renderShop(){
       const approvedTransfers=state.transfers.filter(t=>t.status==='approved'&&!t.shopReceiverSig);
       document.getElementById('shop-pending-receipts').innerHTML=approvedTransfers.length
-        ? approvedTransfers.map(t=>`<div class="p-3 rounded-xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs"><span><strong>${t.id}</strong> (${t.date}) —${t.items.map(i=>`${i.name} x${i.qty}`).join(', ')}</span><button type="button" onclick="openShopSignModal('${t.id}')" class="px-3 py-1.5 rounded-lg bg-mkRoyal text-white font-bold">ተረካቢ ፈርም</button></div>`).join('')
+        ? approvedTransfers.map(t=>`<div class="p-3 rounded-xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs"><span><strong>${t.id}</strong> (${t.date}) — ${t.items.map(i=>`${i.name} x${i.qty}`).join(', ')}</span><button type="button" onclick="openShopSignModal('${t.id}')" class="px-3 py-1.5 rounded-lg bg-mkRoyal text-white font-bold">ተረካቢ ፈርም</button></div>`).join('')
         : `<p class="text-xs text-slate-500">ፊርማ የሚጠብቅ አዲስ ማውረድ የለም።</p>`;
       document.getElementById('shop-stock-table').innerHTML=state.items.map(i=>`<tr><td class="p-2 border">${i.code}</td><td class="p-2 border">${i.name}</td><td class="p-2 border text-center">${i.unit}</td><td class="p-2 border text-right">${i.price}</td><td class="p-2 border text-center font-bold">${i.shopQty}</td></tr>`).join('');
       const sales=filterByPeriod(state.cashSales,document.getElementById('shop-period').value,document.getElementById('shop-from').value,document.getElementById('shop-to').value);
@@ -735,4 +735,11 @@
     function refreshAll(){populateCategoryAndUnits();populateDropdowns();populateCreditEntities();renderAssets();if(loggedInRole==='admin')renderAdmin();if(loggedInRole==='store')renderStore();if(loggedInRole==='shop')renderShop();}
     window.addEventListener('DOMContentLoaded',()=>{
       const eth=toEth();
-      document.getElementById('login-eth-date').textContent=`የዛሬ ቀን (ኢ.አ): ${eth.label} (${eth.
+      document.getElementById('login-eth-date').textContent=`የዛሬ ቀን (ኢ.አ): ${eth.label} (${eth.str})`;
+      ['rcv-date','tr-date','cr-date','sale-date'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=eth.str;});
+      populateCategoryAndUnits();initUrlRole();renderAssets();
+      if(hasCloud()){pullFromCloud();setInterval(()=>pullFromCloud(),5000);}
+    });
+  </script>
+</body>
+</html>
